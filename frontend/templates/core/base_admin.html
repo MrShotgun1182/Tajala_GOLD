@@ -71,14 +71,31 @@
             </nav>
         </div>
 
-        <div class="border-t border-primary-300/10 pt-4 mt-6 flex items-center justify-between">
-            <div class="text-right">
-                <span class="text-xs font-black block text-primary-700">مدیریت اصلی سیستم</span>
-                <span class="text-[10px] text-primary-700/60 flex items-center gap-1 mt-0.5 font-medium">
-                    <span class="w-1.5 h-1.5 rounded-full bg-primary-700 inline-block animate-pulse"></span>
-                    سیستم برخط
-                </span>
+        <div class="border-t border-primary-300/10 pt-4 mt-6 space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="text-right">
+                    <span class="text-xs font-black block text-primary-700">مدیریت اصلی سیستم</span>
+                    <span class="text-[10px] text-primary-700/60 flex items-center gap-1 mt-0.5 font-medium">
+                        <span class="w-1.5 h-1.5 rounded-full bg-primary-700 inline-block animate-pulse"></span>
+                        سیستم برخط
+                    </span>
+                </div>
             </div>
+            
+            <!-- دکمه خروج دسکتاپ -->
+            <form action="{% url 'accounts:logout' %}" method="post" class="w-full">
+                {% csrf_token %}
+                <button type="submit" 
+                        class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl transition-all duration-200 
+                               bg-red-50/80 text-red-600 hover:bg-red-100 hover:text-red-700 
+                               border border-red-200/50 hover:border-red-300/70
+                               font-medium text-sm group">
+                    <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span>خروج از حساب</span>
+                </button>
+            </form>
         </div>
     </aside>
 
@@ -97,6 +114,18 @@
             </div>
 
             <div class="flex items-center gap-1 sm:gap-3">
+                <!-- دکمه خروج موبایل (در هدر) -->
+                <form action="{% url 'accounts:logout' %}" method="post" class="md:hidden">
+                    {% csrf_token %}
+                    <button type="submit" 
+                            class="p-2 rounded-xl text-red-500 hover:bg-red-50 transition-colors duration-200"
+                            aria-label="خروج از حساب">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                    </button>
+                </form>
+
                 <div class="bg-surface-100 border border-primary-300/20 rounded-xl px-3 py-1.5 flex items-center gap-2 shadow-inner">
                     <div class="flex flex-col text-left leading-tight">
                         <span class="text-[9px] text-primary-600/60 font-bold">نرخ طلا</span>
@@ -159,6 +188,19 @@
                 </svg>
                 <span class="text-[9px] leading-none">ویترین</span>
             </a>
+
+            <!-- دکمه خروج موبایل (در منوی پایین) -->
+            <form action="{% url 'accounts:logout' %}" method="post" class="flex flex-col items-center">
+                {% csrf_token %}
+                <button type="submit" 
+                        class="flex flex-col items-center justify-center gap-1 px-2 py-1 transition-all text-center text-red-400 hover:text-red-600 group"
+                        aria-label="خروج از حساب">
+                    <svg class="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span class="text-[9px] leading-none">خروج</span>
+                </button>
+            </form>
         </div>
     </div>
 
