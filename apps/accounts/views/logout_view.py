@@ -6,4 +6,4 @@ def LogoutView(request):
     if request.user.is_authenticated:
         logout(request)
     
-    return redirect('core:landing')
+    return redirect('/')
