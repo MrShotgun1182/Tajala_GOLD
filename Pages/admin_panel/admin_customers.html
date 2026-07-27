@@ -1,169 +1,185 @@
 {% extends 'core/base_admin.html' %}
 {% load static %}
 
-{% block title %}مدیریت مشتریان | تجلا گلد{% endblock %}
+{% block title %}مدیریت کاربران | تجلا گلد{% endblock %}
 
-{% block admin_page_title %}مدیریت و احراز هویت کاربران{% endblock %}
+{% block admin_page_title %}مدیریت کاربران و حساب‌های طلا{% endblock %}
 
 {% block admin_content %}
-<div class="space-y-6 text-right animate-fadeIn">
+
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <div class="flex items-center gap-2 rtl:space-x-reverse">
+        <a href="#" class="flex items-center gap-1.5 px-3 py-2 bg-surface-100 border border-primary-300/20 text-primary-700 rounded-xl hover:bg-surface-200/70 transition-all duration-200 group text-xs font-bold shadow-sm whitespace-nowrap no-underline">
+            <svg class="w-4 h-4 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            خروجی اکسل
+        </a>
+        <a href="#" class="flex items-center gap-1.5 px-3 py-2 bg-primary-700 hover:bg-primary-800 text-secondary-400 rounded-xl shadow-md shadow-primary-700/15 transition-all duration-200 group text-xs font-bold whitespace-nowrap no-underline">
+            <svg class="w-4 h-4 text-secondary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
+            افزودن کاربر جدید
+        </a>
+    </div>
     
-    <!-- کارت‌های آمار کلیدی بالای صفحه -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        
-        <!-- کارت کل کاربران -->
-        <div class="rounded-2xl border border-slate-200/80 bg-white p-5 flex items-center justify-between shadow-sm hover:shadow-md transition-all">
-            <div class="space-y-1">
-                <span class="text-xs text-slate-400 font-medium block">کل کاربران ثبت‌نام شده</span>
-                <span class="text-slate-800 font-black text-2xl tracking-wide">۱,۲۴۰ <span class="text-xs text-slate-400 font-normal">نفر</span></span>
-            </div>
-            <div class="w-11 h-11 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-500 shadow-inner">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-            </div>
-        </div>
-
-        <!-- کارت مشتریان فعال -->
-        <div class="rounded-2xl border border-emerald-100 bg-emerald-50/30 p-5 flex items-center justify-between shadow-sm hover:shadow-md transition-all">
-            <div class="space-y-1">
-                <span class="text-xs text-emerald-700/80 font-medium block">مشتریان فعال (دارای ذخیره طلا)</span>
-                <span class="text-emerald-600 font-black text-2xl tracking-wide">۸۴۲ <span class="text-xs text-emerald-700/60 font-normal">کاربر</span></span>
-            </div>
-            <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shadow-inner">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                </svg>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- باکس فیلتر و جستجوی پیشرفته مینی‌مال -->
-    <div class="rounded-2xl border border-slate-200/80 bg-white p-4 md:p-5 shadow-sm">
-        <form method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="sm:col-span-2 relative">
-                <input type="text" placeholder="جستجو بر اساس نام، شماره تلفن، کد ملی..." class="w-full h-11 bg-slate-50 border border-slate-200 rounded-xl px-4 text-xs text-slate-800 focus:outline-none focus:border-amber-500 focus:bg-white transition-all text-right placeholder-slate-400 shadow-inner">
-            </div>
-
-            <button type="submit" class="h-11 bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-black text-xs rounded-xl hover:opacity-95 transition-all shadow-md shadow-amber-500/10 flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                جستجوی مشتری
-            </button>
-        </form>
-    </div>
-
-    <!-- جدول لیست کاربران و تراکنش‌های سریع طلا -->
-    <div class="rounded-3xl border border-slate-200/80 bg-white/80 backdrop-blur-xl p-5 md:p-6 shadow-sm">
-        <div class="overflow-x-auto no-scrollbar">
-            <table class="w-full text-right border-collapse text-xs">
-                <thead>
-                    <tr class="border-b border-slate-100 text-slate-400 font-bold">
-                        <th class="pb-3 pr-2">نام و نام خانوادگی مشتری</th>
-                        <th class="pb-3 text-center">امانت طلا</th>
-                        <th class="pb-3 text-center">افزایش طلا</th>
-                        <th class="pb-3 text-center">کاهش طلا</th>
-                        <th class="pb-3 pl-2 text-left">ویرایش کاربر</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
-                    
-                    <!-- ردیف اول -->
-                    <tr class="hover:bg-slate-50/80 transition-colors group">
-                        <td class="py-4 pr-2">
-                            <div class="flex flex-col">
-                                <span class="font-bold text-slate-800 text-xs group-hover:text-amber-700 transition-colors">علیرضا احمدی</span>
-                                <span class="text-[10px] text-slate-400 font-mono mt-0.5 tracking-wide">۰۹۱۲۳۴۵۶۷۸۹</span>
-                            </div>
-                        </td>
-                        <td class="py-4 text-center font-mono font-black text-amber-600 text-xs tracking-wide">۱۵.۴۲۰ <span class="text-[9px] text-slate-400 font-normal">گرم</span></td>
-                        <td class="py-4 text-center">
-                            <a href="#" class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white text-[11px] font-bold px-3 py-1.5 rounded-lg border border-emerald-100 transition-all">
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-                                </svg>
-                                افزایش
-                            </a>
-                        </td>
-                        <td class="py-4 text-center">
-                            <a href="#" class="inline-flex items-center gap-1 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white text-[11px] font-bold px-3 py-1.5 rounded-lg border border-rose-100 transition-all">
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4"/>
-                                </svg>
-                                کاهش
-                            </a>
-                        </td>
-                        <td class="py-4 pl-2 text-left">
-                            <a href="#" class="bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-[11px] px-3 py-1.5 rounded-lg transition-all inline-block font-medium">ویرایش</a>
-                        </td>
-                    </tr>
-
-                    <!-- ردیف دوم -->
-                    <tr class="hover:bg-slate-50/80 transition-colors group">
-                        <td class="py-4 pr-2">
-                            <div class="flex flex-col">
-                                <span class="font-bold text-slate-800 text-xs group-hover:text-amber-700 transition-colors">سارا محمدی</span>
-                                <span class="text-[10px] text-slate-400 font-mono mt-0.5 tracking-wide">۰۹۱۸۷۶۵۴۳۲۱</span>
-                            </div>
-                        </td>
-                        <td class="py-4 text-center font-mono font-black text-slate-400 text-xs tracking-wide">۰.۰۰۰ <span class="text-[9px] text-slate-300 font-normal">گرم</span></td>
-                        <td class="py-4 text-center">
-                            <a href="#" class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white text-[11px] font-bold px-3 py-1.5 rounded-lg border border-emerald-100 transition-all">
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-                                </svg>
-                                افزایش
-                            </a>
-                        </td>
-                        <td class="py-4 text-center">
-                            <a href="#" class="inline-flex items-center gap-1 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white text-[11px] font-bold px-3 py-1.5 rounded-lg border border-rose-100 transition-all">
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4"/>
-                                </svg>
-                                کاهش
-                            </a>
-                        </td>
-                        <td class="py-4 pl-2 text-left">
-                            <a href="#" class="bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-[11px] px-3 py-1.5 rounded-lg transition-all inline-block font-medium">ویرایش</a>
-                        </td>
-                    </tr>
-
-                    <!-- ردیف سوم -->
-                    <tr class="hover:bg-slate-50/80 transition-colors group">
-                        <td class="py-4 pr-2">
-                            <div class="flex flex-col">
-                                <span class="font-bold text-slate-800 text-xs group-hover:text-amber-700 transition-colors">محمد حسینی</span>
-                                <span class="text-[10px] text-slate-400 font-mono mt-0.5 tracking-wide">۰۹۳۵۱۱۱۲۲۳۳</span>
-                            </div>
-                        </td>
-                        <td class="py-4 text-center font-mono font-black text-amber-600 text-xs tracking-wide">۳.۷۵۰ <span class="text-[9px] text-slate-400 font-normal">گرم</span></td>
-                        <td class="py-4 text-center">
-                            <a href="#" class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white text-[11px] font-bold px-3 py-1.5 rounded-lg border border-emerald-100 transition-all">
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-                                </svg>
-                                افزایش
-                            </a>
-                        </td>
-                        <td class="py-4 text-center">
-                            <a href="#" class="inline-flex items-center gap-1 bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white text-[11px] font-bold px-3 py-1.5 rounded-lg border border-rose-100 transition-all">
-                                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4"/>
-                                </svg>
-                                کاهش
-                            </a>
-                        </td>
-                        <td class="py-4 pl-2 text-left">
-                            <a href="#" class="bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-[11px] px-3 py-1.5 rounded-lg transition-all inline-block font-medium">ویرایش</a>
-                        </td>
-                    </tr>
-
-                </tbody>
-            </table>
+    <div class="flex items-center gap-2">
+        <div class="relative">
+            <input type="text" placeholder="جستجوی کاربر..." class="bg-surface-100 border border-primary-300/20 rounded-xl px-4 py-2 pr-10 text-sm text-primary-700 placeholder:text-primary-600/40 focus:outline-none focus:ring-2 focus:ring-primary-700/20 focus:border-primary-700/40 w-48 md:w-64">
+            <svg class="w-4 h-4 text-primary-600/40 absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
         </div>
     </div>
-
 </div>
+
+<!-- کارت‌های آماری مختصر -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
+    <div class="bg-surface-100 border border-primary-300/10 rounded-xl p-4">
+        <span class="text-[10px] font-bold text-primary-600/60 block">کل کاربران</span>
+        <span class="text-xl font-black text-primary-700 mt-1 block">۳۴۲</span>
+    </div>
+    <div class="bg-surface-100 border border-primary-300/10 rounded-xl p-4">
+        <span class="text-[10px] font-bold text-primary-600/60 block">حساب‌های کامل</span>
+        <span class="text-xl font-black text-primary-700 mt-1 block">۱۸۷</span>
+    </div>
+    <div class="bg-surface-100 border border-primary-300/10 rounded-xl p-4">
+        <span class="text-[10px] font-bold text-primary-600/60 block">حساب‌های اولیه</span>
+        <span class="text-xl font-black text-primary-700 mt-1 block">۹۸</span>
+    </div>
+    <div class="bg-surface-100 border border-primary-300/10 rounded-xl p-4">
+        <span class="text-[10px] font-bold text-primary-600/60 block">حساب‌های ناقص</span>
+        <span class="text-xl font-black text-primary-700 mt-1 block">۵۷</span>
+    </div>
+</div>
+
+<!-- جدول کاربران -->
+<div class="bg-white border border-primary-300/10 rounded-2xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-right">
+            <thead>
+                <tr class="border-b border-primary-300/10 bg-surface-50/50">
+                    <th class="px-4 py-3 text-xs font-black text-primary-700/70 uppercase tracking-wider">#</th>
+                    <th class="px-4 py-3 text-xs font-black text-primary-700/70 uppercase tracking-wider">نام و نام خانوادگی</th>
+                    <th class="px-4 py-3 text-xs font-black text-primary-700/70 uppercase tracking-wider">موجودی طلا (گرم)</th>
+                    <th class="px-4 py-3 text-xs font-black text-primary-700/70 uppercase tracking-wider">آخرین تراکنش</th>
+                    <th class="px-4 py-3 text-xs font-black text-primary-700/70 uppercase tracking-wider">وضعیت حساب</th>
+                    <th class="px-4 py-3 text-xs font-black text-primary-700/70 uppercase tracking-wider">عملیات</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-primary-300/5">
+                <!-- نمونه ۱ -->
+                <tr class="hover:bg-primary-50/30 transition-colors duration-150">
+                    <td class="px-4 py-3 text-sm text-primary-600/60 font-medium">۱</td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-primary-700/10 flex items-center justify-center text-primary-700 font-black text-xs">م</div>
+                            <span class="text-sm font-bold text-primary-800">محمد رضایی</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 text-sm font-bold text-primary-700">۱۴۸.۵۰۰</td>
+                    <td class="px-4 py-3 text-sm text-primary-600/70">۱۴۰۵/۰۴/۲۵</td>
+                    <td class="px-4 py-3">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-success/10 text-success border border-success/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>
+                            حساب کامل
+                        </span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <a href="#" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-700/10 text-primary-700 rounded-lg hover:bg-primary-700 hover:text-secondary-400 transition-all duration-200 text-xs font-bold no-underline">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                            پروفایل
+                        </a>
+                    </td>
+                </tr>
+
+                <!-- نمونه ۲ -->
+                <tr class="hover:bg-primary-50/30 transition-colors duration-150">
+                    <td class="px-4 py-3 text-sm text-primary-600/60 font-medium">۲</td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-primary-700/10 flex items-center justify-center text-primary-700 font-black text-xs">س</div>
+                            <span class="text-sm font-bold text-primary-800">سارا کریمی</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 text-sm font-bold text-primary-700">۰.۰۰۰</td>
+                    <td class="px-4 py-3 text-sm text-primary-600/70">---</td>
+                    <td class="px-4 py-3">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-warning/10 text-warning border border-warning/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>
+                            حساب اولیه
+                        </span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <a href="#" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-700/10 text-primary-700 rounded-lg hover:bg-primary-700 hover:text-secondary-400 transition-all duration-200 text-xs font-bold no-underline">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                            پروفایل
+                        </a>
+                    </td>
+                </tr>
+
+                <!-- نمونه ۳ -->
+                <tr class="hover:bg-primary-50/30 transition-colors duration-150">
+                    <td class="px-4 py-3 text-sm text-primary-600/60 font-medium">۳</td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-primary-700/10 flex items-center justify-center text-primary-700 font-black text-xs">ع</div>
+                            <span class="text-sm font-bold text-primary-800">علی محمدی</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 text-sm font-bold text-primary-700">۷۵.۲۵۰</td>
+                    <td class="px-4 py-3 text-sm text-primary-600/70">۱۴۰۵/۰۳/۱۲</td>
+                    <td class="px-4 py-3">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-danger/10 text-danger border border-danger/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-danger"></span>
+                            حساب ناقص
+                        </span>
+                    </td>
+                    <td class="px-4 py-3">
+                        <a href="#" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-700/10 text-primary-700 rounded-lg hover:bg-primary-700 hover:text-secondary-400 transition-all duration-200 text-xs font-bold no-underline">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                            پروفایل
+                        </a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- فوتر جدول با صفحه‌بندی -->
+    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-primary-300/10 bg-surface-50/30">
+        <span class="text-xs text-primary-600/60 font-medium">نمایش ۳ از ۳۴۲ کاربر</span>
+        <div class="flex items-center gap-1">
+            <button class="px-3 py-1.5 rounded-lg text-xs font-bold text-primary-600/40 bg-surface-100 border border-primary-300/10 cursor-not-allowed">قبلی</button>
+            <button class="px-3 py-1.5 rounded-lg text-xs font-bold bg-primary-700 text-secondary-400 shadow-sm shadow-primary-700/10">۱</button>
+            <button class="px-3 py-1.5 rounded-lg text-xs font-bold text-primary-700 hover:bg-surface-100 transition-colors">۲</button>
+            <button class="px-3 py-1.5 rounded-lg text-xs font-bold text-primary-700 hover:bg-surface-100 transition-colors">۳</button>
+            <button class="px-3 py-1.5 rounded-lg text-xs font-bold text-primary-700 hover:bg-surface-100 transition-colors">بعدی</button>
+        </div>
+    </div>
+</div>
+
+<!-- توضیحات وضعیت‌ها -->
+<div class="flex flex-wrap items-center gap-4 mt-4 text-xs text-primary-600/60">
+    <span class="font-bold">راهنمای وضعیت حساب:</span>
+    <span class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-success"></span>
+        حساب کامل
+    </span>
+    <span class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-warning"></span>
+        حساب اولیه
+    </span>
+    <span class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-danger"></span>
+        حساب ناقص
+    </span>
+</div>
+
 {% endblock %}

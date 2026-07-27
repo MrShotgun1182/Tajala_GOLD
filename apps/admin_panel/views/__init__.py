@@ -6,3 +6,4 @@ from .admin_transactions.gold_transaction_view import GoldTransactionView
 from .admin_customers.admin_customer_search_api import AdminCustomerSearchApi
 from .admin_products.admin_create_product_view import AdminCreateProductView
 from .admin_gold.admin_gold_calculate_view import AdminGoldCalculateView
+from .admin_customers.admin_customer_list_view import AdminCustomerListView

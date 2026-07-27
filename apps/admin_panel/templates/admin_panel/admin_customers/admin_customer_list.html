@@ -1,0 +1,167 @@
+{% extends 'core/base_admin.html' %}
+{% load static %}
+
+{% block title %}مدیریت کاربران | تجلا گلد{% endblock %}
+
+{% block admin_page_title %}مدیریت کاربران و حساب‌های طلا{% endblock %}
+
+{% block admin_content %}
+
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    
+    <!-- فرم جستجو -->
+    <form method="GET" action="" class="flex items-center gap-2">
+        <div class="relative">
+            <input type="text" name="q" value="{{ search_query }}" placeholder="جستجوی کاربر..." class="bg-surface-100 border border-primary-300/20 rounded-xl px-4 py-2 pr-10 text-sm text-primary-700 placeholder:text-primary-600/40 focus:outline-none focus:ring-2 focus:ring-primary-700/20 focus:border-primary-700/40 w-48 md:w-64">
+            <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-primary-600/40 hover:text-primary-700">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- کارت‌های آماری پویا -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
+    <div class="bg-surface-100 border border-primary-300/10 rounded-xl p-4">
+        <span class="text-[10px] font-bold text-primary-600/60 block">کل کاربران</span>
+        <span class="text-xl font-black text-primary-700 mt-1 block">{{ stats.total_users }}</span>
+    </div>
+    <div class="bg-surface-100 border border-primary-300/10 rounded-xl p-4">
+        <span class="text-[10px] font-bold text-primary-600/60 block">حساب‌های کامل</span>
+        <span class="text-xl font-black text-primary-700 mt-1 block">{{ stats.complete_accounts }}</span>
+    </div>
+    <div class="bg-surface-100 border border-primary-300/10 rounded-xl p-4">
+        <span class="text-[10px] font-bold text-primary-600/60 block">حساب‌های اولیه</span>
+        <span class="text-xl font-black text-primary-700 mt-1 block">{{ stats.initial_accounts }}</span>
+    </div>
+    <div class="bg-surface-100 border border-primary-300/10 rounded-xl p-4">
+        <span class="text-[10px] font-bold text-primary-600/60 block">حساب‌های ناقص</span>
+        <span class="text-xl font-black text-primary-700 mt-1 block">{{ stats.incomplete_accounts }}</span>
+    </div>
+</div>
+
+<!-- جدول پویا -->
+<div class="bg-white border border-primary-300/10 rounded-2xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-right">
+            <thead>
+                <tr class="border-b border-primary-300/10 bg-surface-50/50">
+                    <th class="px-4 py-3 text-xs font-black text-primary-700/70 uppercase tracking-wider">#</th>
+                    <th class="px-4 py-3 text-xs font-black text-primary-700/70 uppercase tracking-wider">نام و نام خانوادگی</th>
+                    <th class="px-4 py-3 text-xs font-black text-primary-700/70 uppercase tracking-wider">موجودی طلا (گرم)</th>
+                    <th class="px-4 py-3 text-xs font-black text-primary-700/70 uppercase tracking-wider">آخرین تراکنش</th>
+                    <th class="px-4 py-3 text-xs font-black text-primary-700/70 uppercase tracking-wider">وضعیت حساب</th>
+                    <th class="px-4 py-3 text-xs font-black text-primary-700/70 uppercase tracking-wider">عملیات</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-primary-300/5">
+                {% for customer in customers %}
+                <tr class="hover:bg-primary-50/30 transition-colors duration-150">
+                    <td class="px-4 py-3 text-sm text-primary-600/60 font-medium">
+                        {{ forloop.counter0|add:customers.start_index }}
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-primary-700/10 flex items-center justify-center text-primary-700 font-black text-xs">
+                                {{ customer.first_letter }}
+                            </div>
+                            <span class="text-sm font-bold text-primary-800">{{ customer.full_name }}</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 text-sm font-bold text-primary-700">
+                        {{ customer.gold_balance|floatformat:3 }}
+                    </td>
+                    <td class="px-4 py-3 text-sm text-primary-600/70">
+                        {% if customer.last_transaction %}
+                            {{ customer.last_transaction|date:"Y/m/d" }}
+                        {% else %}
+                            ---
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">
+                        {% if customer.status == 'COMPLETE' %}
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-success/10 text-success border border-success/20">
+                                <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>
+                                حساب کامل
+                            </span>
+                        {% elif customer.status == 'INITIAL' %}
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-warning/10 text-warning border border-warning/20">
+                                <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>
+                                حساب اولیه
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-danger/10 text-danger border border-danger/20">
+                                <span class="w-1.5 h-1.5 rounded-full bg-danger"></span>
+                                حساب ناقص
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">
+                        <a href="#" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-700/10 text-primary-700 rounded-lg hover:bg-primary-700 hover:text-secondary-400 transition-all duration-200 text-xs font-bold no-underline">
+                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                            پروفایل
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-4 py-8 text-center text-sm text-primary-600/60">
+                        هیچ کاربر یا مشتری با این مشخصات یافت نشد.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- فوتر جدول با صفحه‌بندی پویا -->
+    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-primary-300/10 bg-surface-50/30">
+        <span class="text-xs text-primary-600/60 font-medium">
+            نمایش {{ customers.object_list|length }} از {{ customers.paginator.count }} کاربر
+        </span>
+        <div class="flex items-center gap-1">
+            {% if customers.has_previous %}
+                <a href="?page={{ customers.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-xs font-bold text-primary-700 hover:bg-surface-100 transition-colors no-underline">قبلی</a>
+            {% else %}
+                <button class="px-3 py-1.5 rounded-lg text-xs font-bold text-primary-600/40 bg-surface-100 border border-primary-300/10 cursor-not-allowed" disabled>قبلی</button>
+            {% endif %}
+
+            {% for page_num in customers.paginator.page_range %}
+                {% if customers.number == page_num %}
+                    <span class="px-3 py-1.5 rounded-lg text-xs font-bold bg-primary-700 text-secondary-400 shadow-sm shadow-primary-700/10">{{ page_num }}</span>
+                {% else %}
+                    <a href="?page={{ page_num }}{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-xs font-bold text-primary-700 hover:bg-surface-100 transition-colors no-underline">{{ page_num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if customers.has_next %}
+                <a href="?page={{ customers.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}" class="px-3 py-1.5 rounded-lg text-xs font-bold text-primary-700 hover:bg-surface-100 transition-colors no-underline">بعدی</a>
+            {% else %}
+                <button class="px-3 py-1.5 rounded-lg text-xs font-bold text-primary-600/40 bg-surface-100 border border-primary-300/10 cursor-not-allowed" disabled>بعدی</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- توضیحات وضعیت‌ها -->
+<div class="flex flex-wrap items-center gap-4 mt-4 text-xs text-primary-600/60">
+    <span class="font-bold">راهنمای وضعیت حساب:</span>
+    <span class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-success"></span>
+        حساب کامل
+    </span>
+    <span class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-warning"></span>
+        حساب اولیه
+    </span>
+    <span class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-danger"></span>
+        حساب ناقص
+    </span>
+</div>
+
+{% endblock %}
