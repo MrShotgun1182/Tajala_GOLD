@@ -1,4 +1,5 @@
 from django.urls import path
+from django.contrib.admin.views.decorators import staff_member_required
 from admin_panel import views
 
 app_name = 'admin_panel'
@@ -13,3 +14,7 @@ urlpatterns = [
     path('gold_calculate/', views.AdminGoldCalculateView, name='gold_calculate'),
     path('customer_list/', views.AdminCustomerListView, name='customer_list')
 ]
+
+for pattern in urlpatterns:
+    if hasattr(pattern, 'callback') and pattern.callback:
+        pattern.callback = staff_member_required(pattern.callback)
