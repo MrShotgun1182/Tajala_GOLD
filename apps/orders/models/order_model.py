@@ -1,0 +1,113 @@
+from decimal import Decimal
+from django.db import models
+from customers import models as customers_models
+from products import models as products_models
+
+class OrderModel(models.Model):
+    """
+    مدل ثبت سفارشات مشتریان سیستم تجلا گلد
+    """
+    STATUS_CHOICES = (
+        ('PENDING', 'در انتظار بررسی مدیریت'),
+        ('APPROVED', 'تأییدشده توسط مدیریت'),
+        ('PROCESSING', 'در حال ساخت / آماده‌سازی'),
+        ('READY', 'آماده تحویل / ارسال'),
+        ('REJECTED', 'رد شده'),
+        ('CANCELLED', 'لغو شده توسط کاربر'),
+    )
+
+    customer = models.ForeignKey(
+        customers_models.CustomerModel,
+        on_delete=models.PROTECT,
+        related_name='orders',
+        verbose_name="مشتری"
+    )
+    product = models.ForeignKey(
+        products_models.ProductModel,
+        on_delete=models.PROTECT,
+        related_name='orders',
+        verbose_name="محصول سفارش داده شده"
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='PENDING',
+        verbose_name="وضعیت سفارش"
+    )
+
+    # ===== Snapshot ورودی‌های محاسبه قیمت در لحظه ثبت سفارش =====
+    gold_price_per_gram = models.DecimalField(
+        max_digits=15,
+        decimal_places=0,
+        verbose_name="قیمت هر گرم طلا خام (ریال)"
+    )
+    weight = models.DecimalField(
+        max_digits=6,
+        decimal_places=3,
+        verbose_name="وزن محصول (گرم)"
+    )
+    wage_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        verbose_name="درصد اجرت (%)"
+    )
+    profit_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        verbose_name="درصد سود (%)"
+    )
+    tax_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        verbose_name="درصد مالیات (%)"
+    )
+    other_costs = models.DecimalField(
+        max_digits=15,
+        decimal_places=0,
+        default=Decimal('0'),
+        verbose_name="هزینه‌های جانبی (ریال)"
+    )
+
+    # ===== فیلدهای زمانی =====
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ثبت سفارش")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="آخرین به‌روزرسانی")
+
+    class Meta:
+        verbose_name = "سفارش مشتری"
+        verbose_name_plural = "سفارشات مشتریان"
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"سفارش شماره {self.id} - {self.customer.full_name} ({self.product.title})"
+
+    # =========================================================
+    # محاسبه پویا (Dynamic Properties) بدون نیاز به ذخیره در دیتابیس
+    # =========================================================
+    @property
+    def raw_gold_price(self) -> Decimal:
+        """قیمت طلای خام"""
+        return self.weight * self.gold_price_per_gram
+
+    @property
+    def wage_amount(self) -> Decimal:
+        """مبلغ ریالی اجرت (درصد از طلای خام)"""
+        return self.raw_gold_price * (self.wage_percent / Decimal('100'))
+
+    @property
+    def profit_amount(self) -> Decimal:
+        """مبلغ ریالی سود (درصد از [طلای خام + اجرت])"""
+        return (self.raw_gold_price + self.wage_amount) * (self.profit_percent / Decimal('100'))
+
+    @property
+    def tax_amount(self) -> Decimal:
+        """مبلغ ریالی مالیات (درصد از [اجرت + سود])"""
+        return (self.wage_amount + self.profit_amount) * (self.tax_percent / Decimal('100'))
+
+    @property
+    def total_price(self) -> Decimal:
+        """قیمت کل نهایی فاکتور"""
+        total = self.raw_gold_price + self.wage_amount + self.profit_amount + self.tax_amount + self.other_costs
+        return round(total)

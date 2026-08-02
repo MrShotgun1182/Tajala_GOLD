@@ -1,0 +1,94 @@
+{% extends 'core/base_customer.html' %}
+{% load static %}
+
+{% block page_title %}جزئیات سفارش #{{ order.id }} | تجلا گلد{% endblock %}
+{% block header_title %}فاکتور سفارش #{{ order.id }}{% endblock %}
+
+{% block page_main %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <!-- لینک بازگشت به داشبورد -->
+    <div class="text-right">
+        <a href="{% url 'customers:customer_dashboard' %}" 
+           class="inline-flex items-center gap-2 text-xs font-bold text-primary-600 hover:text-primary-800 transition-colors">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+            </svg>
+            <span>بازگشت به داشبورد</span>
+        </a>
+    </div>
+
+    <!-- کارت فاکتور کامل -->
+    <div class="bg-white border border-surface-200/80 rounded-2xl p-6 shadow-sm space-y-6">
+        <!-- هدر سفارش -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-surface-100">
+            <div>
+                <span class="text-[11px] font-bold text-surface-500">تاریخ ثبت فاکتور: {{ order.created_at|date:"Y/m/d - H:i" }}</span>
+                <h1 class="text-lg font-black text-surface-900 mt-0.5">سفارش شماره #{{ order.id }}</h1>
+            </div>
+            <div>
+                {% if order.status == 'PENDING' %}
+                    <span class="bg-amber-50 text-amber-700 border border-amber-200/80 px-3 py-1 rounded-lg text-xs font-bold">در انتظار بررسی</span>
+                {% elif order.status == 'APPROVED' %}
+                    <span class="bg-blue-50 text-blue-700 border border-blue-200/80 px-3 py-1 rounded-lg text-xs font-bold">تأیید شده</span>
+                {% elif order.status == 'PROCESSING' %}
+                    <span class="bg-purple-50 text-purple-700 border border-purple-200/80 px-3 py-1 rounded-lg text-xs font-bold">در حال ساخت</span>
+                {% elif order.status == 'READY' %}
+                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-3 py-1 rounded-lg text-xs font-bold">آماده تحویل</span>
+                {% elif order.status == 'REJECTED' or order.status == 'CANCELLED' %}
+                    <span class="bg-rose-50 text-rose-700 border border-rose-200/80 px-3 py-1 rounded-lg text-xs font-bold">{{ order.get_status_display }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- اطلاعات محصول -->
+        <div class="flex items-center gap-4">
+            <img src="{% if order.product.image %}{{ order.product.image.url }}{% else %}https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?q=80&w=200&auto=format&fit=crop{% endif %}" 
+                 alt="{{ order.product.title }}" 
+                 class="w-16 h-16 aspect-square object-cover rounded-xl border border-surface-200/60">
+            <div>
+                <h2 class="text-sm font-black text-surface-800">{{ order.product.title }}</h2>
+                <p class="text-xs text-surface-500 mt-1">
+                    وزن طلا: <span class="font-bold text-surface-700 font-mono">{{ order.weight|floatformat:3 }}</span> گرم | 
+                    قیمت هر گرم طلا در زمان ثبت: <span class="font-bold text-surface-700 font-mono">{{ order.gold_price_per_gram|floatformat:0 }}</span> ریال
+                </p>
+            </div>
+        </div>
+
+        <!-- جدول فاکتور محاسباتی ثبت‌شده -->
+        <div class="bg-surface-50 rounded-xl p-4 border border-surface-200/60 space-y-3">
+            <h3 class="text-xs font-black text-surface-800 mb-2">جزئیات فاکتور قفل‌شده</h3>
+            
+            <div class="flex justify-between items-center text-xs">
+                <span class="text-surface-600">قیمت طلای خام:</span>
+                <span class="font-bold text-surface-800 font-mono">{{ order.raw_gold_price|floatformat:0 }} ریال</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+                <span class="text-surface-600">اجرت ساخت ({{ order.wage_percent }}%):</span>
+                <span class="font-bold text-surface-800 font-mono">{{ order.wage_amount|floatformat:0 }} ریال</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+                <span class="text-surface-600">سود فروشگاه ({{ order.profit_percent }}%):</span>
+                <span class="font-bold text-surface-800 font-mono">{{ order.profit_amount|floatformat:0 }} ریال</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+                <span class="text-surface-600">مالیات بر ارزش افزوده ({{ order.tax_percent }}%):</span>
+                <span class="font-bold text-surface-800 font-mono">{{ order.tax_amount|floatformat:0 }} ریال</span>
+            </div>
+            {% if order.other_costs > 0 %}
+            <div class="flex justify-between items-center text-xs">
+                <span class="text-surface-600">هزینه‌های جانبی:</span>
+                <span class="font-bold text-surface-800 font-mono">{{ order.other_costs|floatformat:0 }} ریال</span>
+            </div>
+            {% endif %}
+
+            <div class="pt-3 border-t border-surface-200 flex justify-between items-center">
+                <span class="text-sm font-black text-primary-900">مجموع کل پرداختی فاکتور:</span>
+                <span class="text-lg font-black text-primary-900 font-mono">
+                    {{ order.total_price|floatformat:0 }} 
+                    <span class="text-xs font-normal text-surface-500">ریال</span>
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

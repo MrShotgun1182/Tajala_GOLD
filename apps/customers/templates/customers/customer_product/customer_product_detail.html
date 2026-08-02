@@ -186,7 +186,7 @@
 
             <!-- دکمه‌های عملیاتی اَکشن کاملاً منطبق با پالت رنگی تعبیه‌شده -->
             <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                <a href="#" class="flex-1 bg-secondary-500 hover:bg-secondary-600 border border-secondary-600 text-secondary-950 font-black text-xs text-center py-3.5 rounded-xl shadow-md transition-all duration-300 hover:-translate-y-0.5">
+                <a href="{% url 'customers:order_checkout' product.slug %}" class="flex-1 bg-secondary-500 hover:bg-secondary-600 border border-secondary-600 text-secondary-950 font-black text-xs text-center py-3.5 rounded-xl shadow-md transition-all duration-300 hover:-translate-y-0.5">
                     ثبت سفارش ساخت/خرید
                 </a>
                 

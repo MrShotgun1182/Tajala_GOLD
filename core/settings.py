@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(BASE_DIR, 'apps'))
 SECRET_KEY = 'django-insecure-)*nz%2*j1=#cmlum&pa71)2c0rtk+qkfuf3c-#22f1ao5#eclp'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -24,7 +24,7 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
 
-ALLOWED_HOSTS = ['45.94.213.76']
+ALLOWED_HOSTS = ['45.94.213.76', 'localhost']
 
 
 # Application definition
@@ -38,7 +38,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.humanize',
     
-
     'common',
     'accounts',
     'transactions',
@@ -46,7 +45,8 @@ INSTALLED_APPS = [
     'customers',
     'categorys',
     'products',
-    'gold'
+    'gold',
+    'orders'
 ]
 
 MIDDLEWARE = [
