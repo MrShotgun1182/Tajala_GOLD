@@ -7,3 +7,4 @@ from .customer_gold.customer_gold_calculate_view import CustomerGoldCalculateVie
 from .customer_order.customer_order_checkout_view import CustomerOrderCheckoutView
 from .customer_order.customer_order_success_view import CustomerOrderSuccessView
 from .customer_order.customer_order_detail_view import CustomerOrderDetailView
+from .customer_order.cancel_customer_order_view import CancelCustomerOrderView

@@ -12,7 +12,6 @@ def CustomerDashboardView(request):
     gold_balance = transactions_services.GetUserGoldBalanceService(user_id)
     goals = customers_services.GetCustomerGoalsService(customer_user=request.user)
     orders = orders_services.GetCustomerOrdersService(customer_id=customer_id)
-    gold_price_per_gram = 16000000
     
     context = {
         'gold_balance': gold_balance,

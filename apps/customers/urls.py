@@ -13,4 +13,6 @@ urlpatterns = [
     path('product/<slug:slug>/checkout/', views.CustomerOrderCheckoutView, name='order_checkout'),
     path('orders/success/<int:order_id>/', views.CustomerOrderSuccessView, name='order_success'),
     path('orders/<int:order_id>/', views.CustomerOrderDetailView, name='order_detail'),
+    path('orders/<int:order_id>/', views.CustomerOrderDetailView, name='customer_order_detail'),
+    path('customer/orders/<int:order_id>/cancel/', views.CancelCustomerOrderView, name='cancel_customer_order'),
 ]
