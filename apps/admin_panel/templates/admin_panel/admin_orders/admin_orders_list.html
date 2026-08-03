@@ -1,0 +1,296 @@
+{% extends 'core/base_admin.html' %}
+{% load static %}
+{% load humanize %}
+{% load numbers_filter %}
+
+{% block title %}مدیریت سفارشات | تجلا گلد{% endblock %}
+
+{% block admin_page_title %}📦 مدیریت سفارشات مشتریان{% endblock %}
+
+{% block admin_content %}
+
+<!-- نوار ابزار: جستجو و فیلترها -->
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div class="flex flex-wrap items-center gap-3">
+        <!-- فرم جستجو -->
+        <form method="GET" action="#" class="flex items-center gap-2">
+            <div class="relative">
+                <input 
+                    type="text" 
+                    name="q" 
+                    value="{{ search_query }}"
+                    placeholder="جستجوی سفارش، مشتری، محصول..."
+                    class="w-64 bg-surface-100 border border-primary-300/20 text-primary-700 rounded-xl px-4 py-2.5 pr-10 text-sm focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-200/50 transition-all"
+                >
+                <svg class="w-4 h-4 text-primary-400 absolute right-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </div>
+            <button type="submit" class="px-4 py-2.5 bg-primary-700 hover:bg-primary-800 text-secondary-400 rounded-xl transition-all text-xs font-bold whitespace-nowrap">
+                جستجو
+            </button>
+            {% if search_query or selected_status %}
+            <a href="#" class="px-3 py-2.5 bg-surface-200 hover:bg-surface-300 text-primary-600 rounded-xl transition-all text-xs font-bold">
+                پاک کردن فیلترها
+            </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="flex items-center gap-2">
+        <!-- فیلتر وضعیت -->
+        <form method="GET" action="#" id="statusFilterForm" class="flex items-center gap-2">
+            {% if search_query %}
+            <input type="hidden" name="q" value="{{ search_query }}">
+            {% endif %}
+            <select 
+                name="status" 
+                onchange="document.getElementById('statusFilterForm').submit()"
+                class="bg-surface-100 border border-primary-300/20 text-primary-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-200/50 transition-all appearance-none cursor-pointer"
+            >
+                <option value="">همه وضعیت‌ها</option>
+                {% for status_value, status_label in status_choices %}
+                <option value="{{ status_value }}" {% if selected_status == status_value %}selected{% endif %}>
+                    {{ status_label }}
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+
+        <!-- دکمه خروجی اکسل (اختیاری) -->
+        <a href="#" class="flex items-center gap-1.5 px-3 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-xl transition-all text-xs font-bold whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            خروجی اکسل
+        </a>
+    </div>
+</div>
+
+<!-- آمار خلاصه سفارشات -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="bg-surface-100 border border-primary-300/10 rounded-2xl p-5 shadow-sm">
+        <span class="text-xs font-bold text-primary-600/60 block">کل سفارشات</span>
+        <span class="text-2xl font-black text-primary-700 mt-1 block tracking-tight">{{ orders.paginator.count|to_persian }}</span>
+    </div>
+    <div class="bg-yellow-50 border border-yellow-200/30 rounded-2xl p-5 shadow-sm">
+        <span class="text-xs font-bold text-yellow-700/60 block">در انتظار بررسی</span>
+        <span class="text-2xl font-black text-yellow-700 mt-1 block tracking-tight">
+            {{ orders.paginator.count|add:0|to_persian }}
+        </span>
+    </div>
+    <div class="bg-blue-50 border border-blue-200/30 rounded-2xl p-5 shadow-sm">
+        <span class="text-xs font-bold text-blue-700/60 block">تأیید شده</span>
+        <span class="text-2xl font-black text-blue-700 mt-1 block tracking-tight">۰</span>
+    </div>
+    <div class="bg-green-50 border border-green-200/30 rounded-2xl p-5 shadow-sm">
+        <span class="text-xs font-bold text-green-700/60 block">آماده تحویل</span>
+        <span class="text-2xl font-black text-green-700 mt-1 block tracking-tight">۰</span>
+    </div>
+</div>
+
+<!-- جدول سفارشات -->
+<div class="bg-white border border-primary-300/10 rounded-2xl overflow-hidden shadow-sm">
+    <div class="overflow-x-auto">
+        <table class="w-full text-right">
+            <thead>
+                <tr class="border-b border-primary-200/30 bg-primary-50/50">
+                    <th class="px-4 py-3 text-xs font-bold text-primary-700 whitespace-nowrap">#</th>
+                    <th class="px-4 py-3 text-xs font-bold text-primary-700 whitespace-nowrap">مشتری</th>
+                    <th class="px-4 py-3 text-xs font-bold text-primary-700 whitespace-nowrap">محصول</th>
+                    <th class="px-4 py-3 text-xs font-bold text-primary-700 whitespace-nowrap">وزن (گرم)</th>
+                    <th class="px-4 py-3 text-xs font-bold text-primary-700 whitespace-nowrap">قیمت نهایی</th>
+                    <th class="px-4 py-3 text-xs font-bold text-primary-700 whitespace-nowrap">وضعیت</th>
+                    <th class="px-4 py-3 text-xs font-bold text-primary-700 whitespace-nowrap">تاریخ ثبت</th>
+                    <th class="px-4 py-3 text-xs font-bold text-primary-700 whitespace-nowrap text-center">عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr class="border-b border-primary-200/20 hover:bg-primary-50/30 transition-colors">
+                    <!-- شماره سفارش -->
+                    <td class="px-4 py-3 text-sm font-bold text-primary-700 whitespace-nowrap">
+                        #{{ order.id }}
+                    </td>
+                    
+                    <!-- مشتری -->
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-primary-100 border border-primary-200 flex items-center justify-center text-xs font-bold text-primary-700 flex-shrink-0">
+                                {{ order.customer.full_name|slice:":1" }}
+                            </div>
+                            <div class="text-right">
+                                <span class="text-sm font-semibold text-primary-800 block">{{ order.customer.full_name }}</span>
+                                <span class="text-xs text-primary-500">{{ order.customer.user.phone_number|default:"---" }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    
+                    <!-- محصول -->
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-2">
+                            {% if order.product.image %}
+                            <img src="{{ order.product.image.url }}" alt="{{ order.product.title }}" class="w-8 h-8 rounded-lg object-cover border border-primary-200 flex-shrink-0">
+                            {% else %}
+                            <div class="w-8 h-8 rounded-lg bg-primary-100 border border-primary-200 flex items-center justify-center text-primary-400 flex-shrink-0">💎</div>
+                            {% endif %}
+                            <span class="text-sm font-semibold text-primary-700">{{ order.product.title }}</span>
+                        </div>
+                    </td>
+                    
+                    <!-- وزن -->
+                    <td class="px-4 py-3 text-sm text-primary-700 whitespace-nowrap">
+                        {{ order.weight|floatformat:3|to_persian }}
+                    </td>
+                    
+                    <!-- قیمت نهایی -->
+                    <td class="px-4 py-3">
+                        <span class="text-sm font-bold text-primary-800 whitespace-nowrap">{{ order.total_price|intcomma|to_persian }}</span>
+                        <span class="text-[10px] text-primary-400 mr-0.5">ریال</span>
+                    </td>
+                    
+                    <!-- وضعیت -->
+                    <td class="px-4 py-3">
+                        <span class="text-xs font-bold px-3 py-1.5 rounded-full border inline-block whitespace-nowrap
+                            {% if order.status == 'PENDING' %}bg-yellow-100 text-yellow-700 border-yellow-300
+                            {% elif order.status == 'APPROVED' %}bg-blue-100 text-blue-700 border-blue-300
+                            {% elif order.status == 'PROCESSING' %}bg-purple-100 text-purple-700 border-purple-300
+                            {% elif order.status == 'READY' %}bg-green-100 text-green-700 border-green-300
+                            {% elif order.status == 'REJECTED' %}bg-red-100 text-red-700 border-red-300
+                            {% elif order.status == 'CANCELLED' %}bg-gray-200 text-gray-600 border-gray-300
+                            {% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    
+                    <!-- تاریخ ثبت -->
+                    <td class="px-4 py-3 text-xs text-primary-500 whitespace-nowrap">
+                        {{ order.created_at|date:"Y/m/d" }}
+                        <span class="block text-[10px] text-primary-400">{{ order.created_at|date:"H:i" }}</span>
+                    </td>
+                    
+                    <!-- عملیات -->
+                    <td class="px-4 py-3 text-center">
+                        <div class="flex items-center justify-center gap-1">
+                            <a href="#" class="p-2 bg-primary-100 hover:bg-primary-200 rounded-lg transition-all group" title="مشاهده جزئیات">
+                                <svg class="w-4 h-4 text-primary-600 group-hover:text-primary-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </a>
+                            <a href="#" class="p-2 bg-blue-100 hover:bg-blue-200 rounded-lg transition-all group" title="ویرایش سفارش">
+                                <svg class="w-4 h-4 text-blue-600 group-hover:text-blue-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                            </a>
+                            <button class="p-2 bg-red-100 hover:bg-red-200 rounded-lg transition-all group" title="حذف سفارش" onclick="confirmDelete({{ order.id }})">
+                                <svg class="w-4 h-4 text-red-600 group-hover:text-red-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="px-4 py-12 text-center">
+                        <div class="text-4xl mb-3">📭</div>
+                        <p class="text-sm text-primary-600">هیچ سفارشی با این فیلترها یافت نشد.</p>
+                        {% if search_query or selected_status %}
+                        <a href="#" class="inline-block mt-3 text-xs font-bold text-primary-700 bg-primary-100 hover:bg-primary-200 px-4 py-2 rounded-xl transition-all">
+                            نمایش همه سفارشات
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- صفحه‌بندی -->
+    {% if orders.paginator.num_pages > 1 %}
+    <div class="flex items-center justify-between px-4 py-3 border-t border-primary-200/30 bg-primary-50/30">
+        <span class="text-xs text-primary-500">
+            نمایش {{ orders.start_index|to_persian }} تا {{ orders.end_index|to_persian }} از {{ orders.paginator.count|to_persian }} سفارش
+        </span>
+        <div class="flex items-center gap-1">
+            {% if orders.has_previous %}
+            <a href="?page=1{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}" class="px-3 py-1.5 bg-white border border-primary-300/30 rounded-lg text-xs font-bold text-primary-600 hover:bg-primary-50 transition-colors">
+                &laquo; اول
+            </a>
+            <a href="?page={{ orders.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}" class="px-3 py-1.5 bg-white border border-primary-300/30 rounded-lg text-xs font-bold text-primary-600 hover:bg-primary-50 transition-colors">
+                &lsaquo; قبلی
+            </a>
+            {% endif %}
+            
+            {% for num in orders.paginator.page_range %}
+                {% if num == orders.number %}
+                <span class="px-3 py-1.5 bg-primary-700 text-secondary-400 border border-primary-700 rounded-lg text-xs font-bold">
+                    {{ num|to_persian }}
+                </span>
+                {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
+                <a href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}" class="px-3 py-1.5 bg-white border border-primary-300/30 rounded-lg text-xs font-bold text-primary-600 hover:bg-primary-50 transition-colors">
+                    {{ num|to_persian }}
+                </a>
+                {% endif %}
+            {% endfor %}
+            
+            {% if orders.has_next %}
+            <a href="?page={{ orders.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}" class="px-3 py-1.5 bg-white border border-primary-300/30 rounded-lg text-xs font-bold text-primary-600 hover:bg-primary-50 transition-colors">
+                بعدی &rsaquo;
+            </a>
+            <a href="?page={{ orders.paginator.num_pages }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}" class="px-3 py-1.5 bg-white border border-primary-300/30 rounded-lg text-xs font-bold text-primary-600 hover:bg-primary-50 transition-colors">
+                آخر &raquo;
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- مدال تأیید حذف -->
+<div id="deleteModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl text-right">
+        <div class="flex items-center gap-3 text-red-600 mb-4">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <h3 class="text-lg font-bold">حذف سفارش</h3>
+        </div>
+        <p class="text-sm text-primary-600 mb-6">آیا از حذف این سفارش اطمینان دارید؟ این عمل غیرقابل بازگشت است.</p>
+        <div class="flex items-center justify-end gap-3">
+            <button onclick="closeDeleteModal()" class="px-4 py-2 bg-surface-100 hover:bg-surface-200 text-primary-700 rounded-xl text-sm font-bold transition-all">
+                انصراف
+            </button>
+            <form id="deleteForm" method="POST" action="">
+                {% csrf_token %}
+                <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-bold transition-all">
+                    تأیید حذف
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmDelete(orderId) {
+        const modal = document.getElementById('deleteModal');
+        const form = document.getElementById('deleteForm');
+        form.action = "#".replace('0', orderId);
+        modal.classList.remove('hidden');
+    }
+    
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').classList.add('hidden');
+    }
+    
+    // بستن مدال با کلیک خارج از آن
+    document.getElementById('deleteModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeDeleteModal();
+        }
+    });
+</script>
+
+{% endblock %}

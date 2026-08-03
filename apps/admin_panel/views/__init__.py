@@ -7,3 +7,4 @@ from .admin_customers.admin_customer_search_api import AdminCustomerSearchApi
 from .admin_products.admin_create_product_view import AdminCreateProductView
 from .admin_gold.admin_gold_calculate_view import AdminGoldCalculateView
 from .admin_customers.admin_customer_list_view import AdminCustomerListView
+from .admin_order.admin_orders_list_view import AdminOrdersListView

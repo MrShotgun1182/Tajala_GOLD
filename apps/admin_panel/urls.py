@@ -12,7 +12,8 @@ urlpatterns = [
     path('api/search/', views.AdminCustomerSearchApi, name='search_api'),
     path('create_product/', views.AdminCreateProductView, name='create_product'),
     path('gold_calculate/', views.AdminGoldCalculateView, name='gold_calculate'),
-    path('customer_list/', views.AdminCustomerListView, name='customer_list')
+    path('customer_list/', views.AdminCustomerListView, name='customer_list'),
+    path('orders/', views.AdminOrdersListView, name='admin_orders_list'),
 ]
 
 for pattern in urlpatterns:
