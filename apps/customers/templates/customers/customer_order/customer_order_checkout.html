@@ -1,0 +1,92 @@
+{% extends 'core/base_customer.html' %}
+{% load static %}
+
+{% block page_title %}پیش‌فاکتور ثبت سفارش | تجلا گلد{% endblock %}
+{% block header_title %}بررسی و ثبت نهایی سفارش{% endblock %}
+
+{% block page_main %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <!-- لینک بازگشت -->
+    <div class="text-right">
+        <a href="{% url 'customers:product_detail' product.slug %}" 
+           class="inline-flex items-center gap-2 text-xs font-bold text-primary-600 hover:text-primary-800 transition-colors">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+            </svg>
+            <span>انصراف و بازگشت به صفحه محصول</span>
+        </a>
+    </div>
+
+    <!-- کارت پیش‌فاکتور -->
+    <div class="bg-white border border-surface-200/80 rounded-2xl p-6 shadow-sm space-y-6">
+        <!-- جزئیات محصول -->
+        <div class="flex items-center gap-4 pb-4 border-b border-surface-100">
+            <img src="{% if product.image %}{{ product.image.url }}{% else %}https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?q=80&w=200&auto=format&fit=crop{% endif %}" 
+                 alt="{{ product.title }}" 
+                 class="w-20 h-20 aspect-square object-cover rounded-xl border border-surface-200/60 shadow-xs">
+            <div class="space-y-1">
+                <span class="text-[10px] font-bold text-primary-700 bg-primary-50 px-2.5 py-0.5 rounded-md border border-primary-200/40">
+                    کد محصول: {{ product.slug|upper }}
+                </span>
+                <h1 class="text-lg font-black text-surface-900">{{ product.title }}</h1>
+                <p class="text-xs text-surface-500">
+                    وزن دقیق: <span class="font-bold text-surface-800 font-mono">{{ product.weight|floatformat:3 }}</span> گرم | عیار ۱۸ (۷۵۰)
+                </p>
+            </div>
+        </div>
+
+        <!-- ریز محاسبات قیمت -->
+        <div>
+            <h2 class="text-xs font-black text-surface-800 mb-3 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-primary-500"></span>
+                محاسبه آنلاین قیمت فاکتور
+            </h2>
+
+            <div class="bg-surface-50 rounded-xl p-4 border border-surface-200/60 space-y-3">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-surface-600">قیمت طلای خام ({{ product.weight|floatformat:3 }} گرم):</span>
+                    <span class="font-bold text-surface-800 font-mono">{{ price_breakdown.raw_gold_price|floatformat:0 }} ریال</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-surface-600">اجرت ساخت ({{ product.wage_percent }}%):</span>
+                    <span class="font-bold text-surface-800 font-mono">{{ price_breakdown.wage_amount|floatformat:0 }} ریال</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-surface-600">سود فروشگاه ({{ product.profit_percent }}%):</span>
+                    <span class="font-bold text-surface-800 font-mono">{{ price_breakdown.profit_amount|floatformat:0 }} ریال</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-surface-600">مالیات بر ارزش افزوده ({{ product.tax_percent }}%):</span>
+                    <span class="font-bold text-surface-800 font-mono">{{ price_breakdown.tax_amount|floatformat:0 }} ریال</span>
+                </div>
+                {% if price_breakdown.other_costs > 0 %}
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-surface-600">هزینه‌های جانبی:</span>
+                    <span class="font-bold text-surface-800 font-mono">{{ price_breakdown.other_costs|floatformat:0 }} ریال</span>
+                </div>
+                {% endif %}
+
+                <div class="pt-3 border-t border-surface-200 flex justify-between items-center">
+                    <span class="text-sm font-black text-primary-900">قیمت کل نهایی:</span>
+                    <span class="text-xl font-black text-primary-900 font-mono">
+                        {{ price_breakdown.total_price|floatformat:0 }} 
+                        <span class="text-xs font-normal text-surface-500">ریال</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- دکمه ثبت نهایی -->
+        <form method="post" action="{% url 'customers:order_checkout' product.slug %}" class="pt-2">
+            {% csrf_token %}
+            <button type="submit" 
+                    class="w-full bg-secondary-500 hover:bg-secondary-600 border border-secondary-600 text-secondary-950 font-black text-sm py-3.5 rounded-xl shadow-md transition-all duration-300 hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>تأیید و ثبت نهایی سفارش</span>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

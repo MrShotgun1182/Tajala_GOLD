@@ -1,0 +1,265 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% load numbers_filter %}
+{% load humanize %}
+
+{% block title %}پنل مدیریت | تجلا گلد{% endblock %}
+
+{% block content %}
+<div class="min-h-dvh bg-surface-50 text-surface-900 relative overflow-hidden flex flex-col md:flex-row pb-24 md:pb-0 overflow-x-hidden font-sans antialiased selection:bg-secondary-300/30">
+    
+    <div class="absolute top-[-20%] right-[-10%] w-[800px] h-[800px] bg-primary-700/5 rounded-full blur-[160px] pointer-events-none"></div>
+    <div class="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-secondary-400/5 rounded-full blur-[140px] pointer-events-none"></div>
+
+    <!-- سایدبار دسکتاپ -->
+    <aside class="hidden md:flex w-72 bg-surface-50/90 backdrop-blur-xl border-l border-primary-300/20 p-6 flex-col justify-between z-20 shrink-0 h-screen sticky top-0 shadow-sm">
+        <div class="space-y-8">
+            <div class="flex items-center gap-3 border-b border-primary-300/10 pb-6">
+                <div class="w-11 h-11 rounded-xl bg-primary-700 flex items-center justify-center shadow-md shadow-primary-700/10">
+                    <svg class="w-6 h-6 text-secondary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                    </svg>
+                </div>
+                <div class="text-right">
+                    <span class="text-xl font-black text-primary-700 tracking-tight block">تجلا گلد <span class="text-[10px] bg-secondary-400/20 text-primary-800 px-1.5 py-0.5 rounded-md font-bold mr-1">Admin</span></span>
+                    <span class="text-[11px] text-primary-600/60 block -mt-0.5">میز کار تخصصی مدیریت</span>
+                </div>
+            </div>
+
+            <nav class="space-y-1.5">
+                <!-- داشبورد -->
+                <a href="{% url 'admin_panel:admin_dashboard' %}" 
+                   class="relative flex items-center gap-3 px-4 py-3 rounded-xl transition-all group
+                   {% if request.resolver_match.url_name == 'admin_dashboard' %}
+                        bg-primary-700 text-secondary-400 shadow-md shadow-primary-700/10 font-black
+                   {% else %}
+                        text-primary-700/70 hover:text-primary-800 hover:bg-surface-100
+                   {% endif %}">
+                    <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'admin_dashboard' %}text-secondary-400{% else %}text-primary-600/50 group-hover:text-primary-700{% endif %} transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    <span class="text-sm">داشبورد</span>
+                </a>
+
+                <!-- مدیریت کاربران -->
+                <a href="{% url 'admin_panel:customer_list' %}" 
+                   class="relative flex items-center gap-3 px-4 py-3 rounded-xl transition-all group
+                   {% if request.resolver_match.url_name == 'customer_list' %}
+                        bg-primary-700 text-secondary-400 shadow-md shadow-primary-700/10 font-black
+                   {% else %}
+                        text-primary-700/70 hover:text-primary-800 hover:bg-surface-100
+                   {% endif %}">
+                    <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'customer_list' %}text-secondary-400{% else %}text-primary-600/50 group-hover:text-primary-700{% endif %} transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <span class="text-sm">مدیریت کاربران</span>
+                </a>
+
+                <!-- مدیریت سفارش‌ها (جدید) -->
+                <a href="{% url 'admin_panel:admin_orders_list' %}" 
+                   class="relative flex items-center gap-3 px-4 py-3 rounded-xl transition-all group
+                   {% if request.resolver_match.url_name == 'admin_orders_list' %}
+                        bg-primary-700 text-secondary-400 shadow-md shadow-primary-700/10 font-black
+                   {% else %}
+                        text-primary-700/70 hover:text-primary-800 hover:bg-surface-100
+                   {% endif %}">
+                    <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'admin_orders_list' %}text-secondary-400{% else %}text-primary-600/50 group-hover:text-primary-700{% endif %} transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                    <span class="text-sm">مدیریت سفارش‌ها</span>
+                </a>
+
+                <!-- مدیریت تراکنش -->
+                <a href="{% url 'admin_panel:transactions_history' %}" 
+                   class="relative flex items-center gap-3 px-4 py-3 rounded-xl transition-all group overflow-hidden
+                   {% if request.resolver_match.url_name == 'transactions_history' %}
+                        bg-primary-700 text-secondary-400 shadow-md shadow-primary-700/10 font-black
+                   {% else %}
+                        text-primary-700/70 hover:text-primary-800 hover:bg-surface-100
+                   {% endif %}">
+                    <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'transactions_history' %}text-secondary-400{% else %}text-primary-600/50 group-hover:text-primary-700{% endif %} transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                    </svg>
+                    <span class="text-sm font-bold relative z-10">مدیریت تراکنش</span>
+                </a>
+
+                <!-- مدیریت ویترین آنلاین -->
+                <a href="{% url 'admin_panel:products_list' %}" 
+                   class="relative flex items-center gap-3 px-4 py-3 rounded-xl transition-all group overflow-hidden
+                   {% if request.resolver_match.url_name == 'products_list' %}
+                        bg-primary-700 text-secondary-400 shadow-md shadow-primary-700/10 font-black
+                   {% else %}
+                        text-primary-700/70 hover:text-primary-800 hover:bg-surface-100
+                   {% endif %}">
+                    <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'products_list' %}text-secondary-400{% else %}text-primary-600/50 group-hover:text-primary-700{% endif %} transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span class="text-sm font-bold relative z-10">مدیریت ویترین آنلاین</span>
+                </a>
+
+            </nav>
+        </div>
+
+        <div class="border-t border-primary-300/10 pt-4 mt-6 space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="text-right">
+                    <span class="text-xs font-black block text-primary-700">مدیریت اصلی سیستم</span>
+                    <span class="text-[10px] text-primary-700/60 flex items-center gap-1 mt-0.5 font-medium">
+                        <span class="w-1.5 h-1.5 rounded-full bg-primary-700 inline-block animate-pulse"></span>
+                        سیستم برخط
+                    </span>
+                </div>
+            </div>
+            
+            <!-- دکمه خروج دسکتاپ -->
+            <form action="{% url 'accounts:logout' %}" method="post" class="w-full">
+                {% csrf_token %}
+                <button type="submit" 
+                        class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl transition-all duration-200 
+                               bg-red-50/80 text-red-600 hover:bg-red-100 hover:text-red-700 
+                               border border-red-200/50 hover:border-red-300/70
+                               font-medium text-sm group">
+                    <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span>خروج از حساب</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col min-w-0 z-10 h-dvh overflow-hidden">
+        
+        <header class="w-full border-b border-primary-300/20 bg-surface-50/90 backdrop-blur-md h-16 md:h-20 px-4 md:px-8 flex items-center justify-between shrink-0 sticky top-0 z-50 shadow-sm">
+            <div class="flex items-center gap-2 md:hidden">
+                <div class="w-8 h-8 rounded-lg bg-primary-700 flex items-center justify-center">
+                    <span class="text-secondary-400 text-xs font-black">TG</span>
+                </div>
+                <span class="text-sm font-black text-primary-700">تجلا ادمین</span>
+            </div>
+
+            <div class="text-right hidden md:block">
+                <h2 class="text-sm font-black text-primary-700">{% block admin_page_title %}میز کار مدیریت{% endblock %}</h2>
+            </div>
+
+            <div class="flex items-center gap-1 sm:gap-3">
+                <!-- دکمه خروج موبایل (در هدر) -->
+                <form action="{% url 'accounts:logout' %}" method="post" class="md:hidden">
+                    {% csrf_token %}
+                    <button type="submit" 
+                            class="p-2 rounded-xl text-red-500 hover:bg-red-50 transition-colors duration-200"
+                            aria-label="خروج از حساب">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="bg-surface-100 border border-primary-300/20 rounded-xl px-3 py-1.5 flex items-center gap-2 shadow-inner">
+                    <div class="flex flex-col text-left leading-tight">
+                        <span class="text-[9px] text-primary-600/60 font-bold">نرخ طلا</span>
+                        <div class="flex items-center gap-1 mt-0.5">
+                            <span class="text-primary-700 font-black text-xs sm:text-sm tracking-wide">{{ gold_price|three_digits|to_persian }}</span>
+                            <span class="text-[9px] text-primary-600/60">ریال</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-4 md:p-8 space-y-6 overflow-y-auto">
+            {% block admin_content %}
+            {% endblock %}
+        </main>
+    </div>
+
+    <!-- منوی ناوبری موبایل پایین صفحه -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-surface-50/95 backdrop-blur-lg border-t border-primary-300/20 p-2 shadow-xl">
+        <div class="max-w-md mx-auto flex items-center justify-around">
+            <!-- داشبورد موبایل -->
+            <a href="{% url 'admin_panel:admin_dashboard' %}" 
+               class="flex flex-col items-center justify-center gap-1 px-2 py-1 transition-all text-center
+               {% if request.resolver_match.url_name == 'admin_dashboard' %}
+                    text-primary-700 font-black
+               {% else %}
+                    text-primary-600/60
+               {% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'admin_dashboard' %}text-primary-700{% else %}text-primary-600/40{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+                <span class="text-[9px] leading-none">داشبورد</span>
+            </a>
+            
+            <!-- مدیریت کاربران موبایل -->
+            <a href="{% url 'admin_panel:customer_list' %}" 
+               class="flex flex-col items-center justify-center gap-1 px-2 py-1 transition-all text-center
+               {% if request.resolver_match.url_name == 'customer_list' %}
+                    text-primary-700 font-black
+               {% else %}
+                    text-primary-600/60
+               {% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'customer_list' %}text-primary-700{% else %}text-primary-600/40{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+                <span class="text-[9px] leading-none font-bold">کاربران</span>
+            </a>
+
+            <!-- مدیریت سفارش‌ها موبایل (جدید) -->
+            <a href="{% url 'admin_panel:admin_orders_list' %}" 
+               class="flex flex-col items-center justify-center gap-1 px-2 py-1 transition-all text-center
+               {% if request.resolver_match.url_name == 'admin_orders_list' %}
+                    px-3 py-1.5 rounded-xl bg-primary-700 text-secondary-400 font-black shadow-md shadow-primary-700/10
+               {% else %}
+                    text-primary-600/60
+               {% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'admin_orders_list' %}text-secondary-400{% else %}text-primary-600/40{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+                <span class="text-[9px] leading-none">سفارش‌ها</span>
+            </a>
+
+            <!-- تراکنش‌ها موبایل -->
+            <a href="{% url 'admin_panel:transactions_history' %}" 
+               class="flex flex-col items-center justify-center gap-1 px-2 py-1 transition-all text-center
+               {% if request.resolver_match.url_name == 'transactions_history' %}
+                    text-primary-700 font-black
+               {% else %}
+                    text-primary-600/60
+               {% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'transactions_history' %}text-primary-700{% else %}text-primary-600/40{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+                <span class="text-[9px] leading-none">تراکنش‌ها</span>
+            </a>
+
+            <!-- ویترین موبایل -->
+            <a href="{% url 'admin_panel:products_list' %}" 
+               class="flex flex-col items-center justify-center gap-1 px-2 py-1 transition-all text-center
+               {% if request.resolver_match.url_name == 'products_list' %}
+                    px-3 py-1.5 rounded-xl bg-primary-700 text-secondary-400 font-black shadow-md shadow-primary-700/10
+               {% else %}
+                    text-primary-600/60
+               {% endif %}">
+                <svg class="w-5 h-5 {% if request.resolver_match.url_name == 'products_list' %}text-secondary-400{% else %}text-primary-600/40{% endif %}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="text-[9px] leading-none">ویترین</span>
+            </a>
+
+            <!-- دکمه خروج موبایل (در منوی پایین) -->
+            <form action="{% url 'accounts:logout' %}" method="post" class="flex flex-col items-center">
+                {% csrf_token %}
+                <button type="submit" 
+                        class="flex flex-col items-center justify-center gap-1 px-2 py-1 transition-all text-center text-red-400 hover:text-red-600 group"
+                        aria-label="خروج از حساب">
+                    <svg class="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span class="text-[9px] leading-none">خروج</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
