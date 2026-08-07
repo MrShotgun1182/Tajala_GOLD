@@ -130,7 +130,7 @@
                     
                     <!-- دکمه‌های اکشن (فقط ویرایش) -->
                     <div class="bg-surface-50 border-t border-primary-300/10 p-2">
-                        <a href="#" class="block bg-white border border-primary-300/20 text-primary-700 hover:text-primary-900 hover:bg-surface-100 text-center py-1.5 rounded-lg text-xs font-bold transition-all">ویرایش مشخصات</a>
+                        <a href="{% url 'admin_panel:edit_product' product.slug %}" class="block bg-white border border-primary-300/20 text-primary-700 hover:text-primary-900 hover:bg-surface-100 text-center py-1.5 rounded-lg text-xs font-bold transition-all">ویرایش مشخصات</a>
                     </div>
                 </div>
             {% endfor %}

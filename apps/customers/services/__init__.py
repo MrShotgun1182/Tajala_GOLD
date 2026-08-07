@@ -5,3 +5,4 @@ from .get_customer_goals_service import GetCustomerGoalsService
 from .check_product_targeted_service import CheckProductTargetedService
 from .get_customer_transactions_service import GetCustomerTransactionsService
 from .get_customer_list_admin_service import GetCustomerListAdminService
+from .get_customer_ditail_by_id_service import GetCustomerDitailByIdService

@@ -1,0 +1,195 @@
+{% extends 'core/base_admin.html' %}
+{% load static %}
+
+{% block title %}{{ title_page }}{% endblock %}
+
+{% block admin_page_title %}{{ title_page }}{% endblock %}
+
+{% block admin_content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-0">
+
+    <!-- کارت خلاصه اطلاعات حساب کاربر -->
+    <div class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-6 text-white mb-6 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <div class="w-14 h-14 bg-amber-500/20 border border-amber-500/30 rounded-2xl flex items-center justify-center text-amber-400 font-bold text-xl">
+                {{ customer.first_name|slice:":1" }}{{ customer.last_name|slice:":1" }}
+            </div>
+            <div>
+                <h1 class="text-lg font-bold text-white">{{ customer.full_name }}</h1>
+                <p class="text-xs text-slate-300 mt-1 flex items-center gap-2">
+                    <span>📱 شماره همراه: <strong class="text-amber-400 font-mono" dir="ltr">{{ customer.user.phone_number }}</strong></span>
+                    <span class="text-slate-500">•</span>
+                    <span>🗓 تاریخ ثبت‌نام: {{ customer.created_at|date:"Y/m/d" }}</span>
+                </p>
+            </div>
+        </div>
+        <span class="px-3 py-1 bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold rounded-lg">
+            نقش: {{ customer.user.get_role_display }}
+        </span>
+    </div>
+
+    <!-- بدنه اصلی فرم ویرایش -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+        <!-- هدر کارت -->
+        <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-amber-50 rounded-xl text-amber-600">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">تکمیل و ویرایش اطلاعات مشتری</h2>
+                    <p class="text-xs text-slate-400">اطلاعات احراز هویت و حساب‌های بانکی مشتری را مدیریت کنید.</p>
+                </div>
+            </div>
+            <a href="{% url 'admin_panel:customer_list' %}" class="text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
+                ← بازگشت به لیست مشتریان
+            </a>
+        </div>
+
+        <!-- پیام‌های سیستمی -->
+        {% if messages %}
+            <div class="px-6 pt-4 space-y-2">
+                {% for message in messages %}
+                    <div class="p-3 rounded-xl text-sm font-medium {% if message.tags == 'success' %}bg-emerald-50 text-emerald-700 border border-emerald-200{% else %}bg-red-50 text-red-700 border border-red-200{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- فرم ویرایش -->
+        <form method="post" enctype="multipart/form-data" class="p-6 space-y-6" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl p-4 space-y-1" role="alert">
+                    {% for error in form.non_field_errors %}
+                        <p class="flex items-center gap-2 font-medium">⚠️ {{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- بخش ۱: اطلاعات هویتی پایه -->
+            <div class="space-y-4">
+                <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">اطلاعات هویتی</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="space-y-2">
+                        <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-semibold text-slate-700">
+                            نام <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" name="first_name" id="{{ form.first_name.id_for_label }}"
+                               class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all duration-200"
+                               value="{{ form.first_name.value|default:'' }}">
+                        {% if form.first_name.errors %}
+                            <p class="text-red-500 text-xs font-medium mt-1">🔹 {{ form.first_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-semibold text-slate-700">
+                            نام خانوادگی <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" name="last_name" id="{{ form.last_name.id_for_label }}"
+                               class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all duration-200"
+                               value="{{ form.last_name.value|default:'' }}">
+                        {% if form.last_name.errors %}
+                            <p class="text-red-500 text-xs font-medium mt-1">🔹 {{ form.last_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="space-y-2">
+                        <label for="{{ form.national_code.id_for_label }}" class="block text-sm font-semibold text-slate-700">
+                            کد ملی
+                        </label>
+                        <input type="text" name="national_code" id="{{ form.national_code.id_for_label }}" maxlength="10" dir="ltr"
+                               class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all duration-200"
+                               placeholder="1270000000" value="{{ form.national_code.value|default:'' }}">
+                        {% if form.national_code.errors %}
+                            <p class="text-red-500 text-xs font-medium mt-1">🔹 {{ form.national_code.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- بخش ۲: اطلاعات مالی و بانکی -->
+            <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-4">
+                <div class="flex items-center gap-2 text-amber-700 font-bold text-sm border-b border-slate-200 pb-3">
+                    <svg class="w-5 h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span>اطلاعات حساب‌های بانکی مشتری</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label for="{{ form.card_number.id_for_label }}" class="block text-xs font-semibold text-slate-700">
+                            شماره کارت بانکی (۱۶ رقم)
+                        </label>
+                        <input type="text" name="card_number" id="{{ form.card_number.id_for_label }}" maxlength="16" dir="ltr"
+                               class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-mono placeholder:text-slate-400 focus:outline-none focus:border-amber-500 transition-all duration-200"
+                               placeholder="6037990000000000" value="{{ form.card_number.value|default:'' }}">
+                        {% if form.card_number.errors %}
+                            <p class="text-red-500 text-xs font-medium mt-1">🔹 {{ form.card_number.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="{{ form.account_number.id_for_label }}" class="block text-xs font-semibold text-slate-700">
+                            شماره حساب بانکی
+                        </label>
+                        <input type="text" name="account_number" id="{{ form.account_number.id_for_label }}" dir="ltr"
+                               class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-mono placeholder:text-slate-400 focus:outline-none focus:border-amber-500 transition-all duration-200"
+                               placeholder="0100000000000" value="{{ form.account_number.value|default:'' }}">
+                        {% if form.account_number.errors %}
+                            <p class="text-red-500 text-xs font-medium mt-1">🔹 {{ form.account_number.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- بخش ۳: تصویر کارت ملی -->
+            <div class="space-y-3">
+                <label for="{{ form.national_card_image.id_for_label }}" class="block text-sm font-semibold text-slate-700">
+                    تصویر کارت ملی
+                </label>
+                
+                {% if customer.national_card_image %}
+                    <div class="flex items-center gap-4 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                        <a href="{{ customer.national_card_image.url }}" target="_blank" class="shrink-0">
+                            <img src="{{ customer.national_card_image.url }}" alt="کارت ملی {{ customer.full_name }}" class="w-24 h-16 object-cover rounded-lg border border-slate-300 shadow-sm hover:opacity-90 transition">
+                        </a>
+                        <div class="text-xs text-slate-500 space-y-1">
+                            <p class="font-semibold text-slate-700">تصویر کارت ملی ثبت‌شده</p>
+                            <p>جهت مشاهده اندازه بزرگتر روی تصویر کلیک کنید. جهت جایگزینی، فایل جدید انتخاب کنید.</p>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <input type="file" name="national_card_image" id="{{ form.national_card_image.id_for_label }}"
+                       class="w-full p-2 border border-dashed border-slate-300 bg-slate-50 rounded-xl file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-amber-600 file:text-white hover:file:bg-amber-700 transition cursor-pointer">
+                {% if form.national_card_image.errors %}
+                    <p class="text-red-500 text-xs font-medium mt-1">🔹 {{ form.national_card_image.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- دکمه‌ها -->
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-6 border-t border-slate-200">
+                <a href="{% url 'admin_panel:customer_list' %}" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-medium transition-all text-center">
+                    انصراف
+                </a>
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                    </svg>
+                    ذخیره تغییرات مشتری
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
