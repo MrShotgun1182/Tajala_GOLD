@@ -1,12 +1,12 @@
 {% extends 'core/base_customer.html' %}
-{% load static %}
+{% load numbers_filter %}
 
 {% block page_title %}ثبت موفق سفارش | تجلا گلد{% endblock %}
 {% block header_title %}نتیجه ثبت سفارش{% endblock %}
 
 {% block page_main %}
-<div class="max-w-2xl mx-auto text-center space-y-6 py-4">
-    <div class="bg-white border border-surface-200/80 rounded-2xl p-8 shadow-sm space-y-5">
+<div class="customer-page max-w-2xl text-center">
+    <div class="customer-panel space-y-5">
         <!-- آیکون تایید -->
         <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto border border-emerald-200">
             <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -14,28 +14,28 @@
             </svg>
         </div>
 
-        <div class="space-y-1">
-            <h1 class="text-xl font-black text-surface-900">سفارش شما با موفقیت ثبت شد!</h1>
+        <header class="customer-heading">
+            <h1>سفارش شما با موفقیت ثبت شد</h1>
             <p class="text-xs text-surface-500 leading-relaxed max-w-md mx-auto">
                 سفارش شما در سیستم ثبت شده و جهت بررسی و آماده‌سازی به تیم مدیریت ارسال شد.
             </p>
-        </div>
+        </header>
 
         <!-- اطلاعات پیگیری -->
         <div class="bg-surface-50 border border-surface-200/60 rounded-xl p-4 text-right space-y-2.5 max-w-md mx-auto">
-            <div class="flex justify-between items-center text-xs">
+            <div class="flex justify-between items-center gap-3 text-sm">
                 <span class="text-surface-500 font-bold">کد پیگیری سفارش:</span>
-                <span class="font-black text-primary-700 font-mono">#{{ order.id }}</span>
+                <span class="font-black text-primary-700 font-mono">#{{ order.id|to_persian }}</span>
             </div>
-            <div class="flex justify-between items-center text-xs">
+            <div class="flex justify-between items-center gap-3 text-sm">
                 <span class="text-surface-500 font-bold">محصول سفارش داده‌شده:</span>
                 <span class="font-bold text-surface-800">{{ order.product.title }}</span>
             </div>
-            <div class="flex justify-between items-center text-xs">
+            <div class="flex justify-between items-center gap-3 text-sm">
                 <span class="text-surface-500 font-bold">مبلغ کل قفل‌شده:</span>
-                <span class="font-black text-surface-900 font-mono">{{ order.total_price|floatformat:0 }} ریال</span>
+                <span class="font-black text-surface-900 font-mono">{{ order.total_price|floatformat:"0g"|to_persian }} ریال</span>
             </div>
-            <div class="flex justify-between items-center text-xs">
+            <div class="flex justify-between items-center gap-3 text-sm">
                 <span class="text-surface-500 font-bold">وضعیت سفارش:</span>
                 <span class="bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-md font-bold text-[11px]">
                     {{ order.get_status_display }}
@@ -46,11 +46,11 @@
         <!-- دکمه‌های ناوبری -->
         <div class="flex flex-col sm:flex-row gap-3 pt-2 max-w-md mx-auto">
             <a href="{% url 'customers:order_detail' order.id %}" 
-               class="flex-1 bg-primary-900 hover:bg-primary-950 text-white font-bold text-xs py-3 rounded-xl transition-all shadow-xs text-center">
+               class="customer-action customer-action-primary flex-1">
                 مشاهده فاکتور کامل
             </a>
             <a href="{% url 'customers:customer_dashboard' %}" 
-               class="flex-1 bg-surface-100 hover:bg-surface-200 text-surface-700 font-bold text-xs py-3 rounded-xl transition-all text-center">
+               class="customer-action flex-1">
                 بازگشت به داشبورد
             </a>
         </div>

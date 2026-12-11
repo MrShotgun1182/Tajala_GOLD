@@ -1,101 +1,48 @@
 {% extends 'core/base_customer.html' %}
-{% load static %}
+{% load numbers_filter %}
 
-{% block page_title %}کاتالوگ زیورآلات | تجلا گلد{% endblock %}
-{% block header_title %}ویترین زیورآلات و مسکوکات{% endblock %}
-{% block sidebar_active_label %}کاتالوگ زیورآلات{% endblock %}
+{% block page_title %}ویترین زیورآلات | تجلا گلد{% endblock %}
+{% block header_title %}ویترین زیورآلات{% endblock %}
 
 {% block page_main %}
-    <!-- نوار فیلتر و عنوان -->
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-primary-300/10 pb-5">
-        <div class="text-right">
-            <span class="text-[11px] font-bold text-surface-500 block mb-1">جدیدترین دسته‌بندی‌های موجود در گالری</span>
-            <h3 class="text-base font-black text-primary-700">محصولات آماده تحویل و ساخت</h3>
-        </div>
-
-        <!-- فیلتر دکمه‌ها با استایل منسجم متناسب با دکمه‌های ناوبری -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-            <!-- دکمه همه محصولات -->
-            <a href="?category=all" 
-               class="text-xs font-bold px-4 py-2.5 rounded-xl whitespace-nowrap transition-all border
-               {% if current_category == 'all' or not current_category %}
-                    bg-primary-700 text-secondary-400 border-primary-700 shadow-md shadow-primary-700/10
-               {% else %}
-                    bg-white text-surface-600 border-primary-300/10 hover:bg-surface-100 hover:text-primary-700
-               {% endif %}">
-                همه زیورآلات
-            </a>
-
-            <!-- حلقه دسته‌بندی‌ها -->
-            {% for cat in categories %}
-                <a href="?category={{ cat.slug }}" 
-                   class="text-xs font-bold px-4 py-2.5 rounded-xl whitespace-nowrap transition-all border
-                   {% if current_category == cat.slug %}
-                        bg-primary-700 text-secondary-400 border-primary-700 shadow-md shadow-primary-700/10
-                   {% else %}
-                        bg-white text-surface-600 border-primary-300/10 hover:bg-surface-100 hover:text-primary-700
-                   {% endif %}">
-                    {{ cat.title }}
-                </a>
-            {% endfor %}
-        </div>
-    </div>
-
-    <!-- گرید محصولات به صورت کارت‌های کشیده و افقی (یک ستونه در موبایل و دو ستونه در دسکتاپ بزرگ) -->
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-5 mt-6">
-        
-        {% for product in products %}
-        <a href="/customers/product/{{ product.slug }}/" 
-           class="group rounded-2xl border border-primary-300/10 bg-white/80 backdrop-blur-md p-3.5 flex items-center gap-4 shadow-sm transition-all duration-300 hover:border-primary-300/30 hover:shadow-md hover:-translate-y-0.5">
-            
-            <!-- عکس محصول (بخش ثابت و مربعی سمت راست کارت کشیده) -->
-            <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-surface-100 border border-primary-300/10 overflow-hidden shrink-0">
-                {% if product.image %}
-                    <img src="{{ product.image.url }}" alt="{{ product.title }}" 
-                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-                {% else %}
-                    <img src="https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?q=80&w=400&auto=format&fit=crop" 
-                         alt="{{ product.title }}" 
-                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-                {% endif %}
-                
-                <!-- لیبل دسته‌بندی ظریف روی عکس -->
-                <span class="absolute bottom-1.5 right-1.5 z-10 bg-primary-900/80 text-secondary-400 text-[8px] font-bold px-2 py-0.5 rounded-md backdrop-blur-sm">
-                    {{ product.category.title }}
-                </span>
-            </div>
-
-            <!-- اطلاعات محصول (کاملاً مینیمال: تیتر و وزن) -->
-            <div class="flex-1 flex flex-col justify-between h-24 sm:h-28 text-right py-1">
-                <div>
-                    <h4 class="text-sm font-black text-surface-900 group-hover:text-primary-700 transition-colors line-clamp-2 leading-snug">
-                        {{ product.title }}
-                    </h4>
-                </div>
-
-                <!-- باکس نمایش وزن طلا با هماهنگی کامل استایل‌ها -->
-                <div class="flex items-center justify-between border-t border-primary-300/10 pt-2.5">
-                    <div class="flex items-baseline gap-1">
-                        <span class="text-xs text-surface-500 font-bold">وزن ساخت:</span>
-                        <span class="text-base font-black text-primary-700 tracking-wide font-mono">{{ product.weight }}</span> 
-                        <span class="text-[10px] text-surface-500 font-bold">گرم</span>
-                    </div>
-                    
-                    <!-- آیکون ظریف جهت هدایت کاربر -->
-                    <div class="w-7 h-7 rounded-lg bg-surface-50 flex items-center justify-center border border-primary-300/5 text-surface-400 group-hover:text-primary-700 group-hover:bg-primary-50 transition-colors">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </div>
-                </div>
-            </div>
-        </a>
-        {% empty %}
-        <!-- حالت خالی بودن گالری با اموجی‌های اختصاصی شما 🥲 -->
-        <div class="col-span-full text-center py-16 bg-white/40 backdrop-blur-md rounded-2xl border border-dashed border-primary-300/20">
-            <p class="text-sm font-bold text-surface-500">هیچ محصولی در این دسته‌بندی روی ویترین گالری یافت نشد 🥲🙃</p>
-        </div>
+<div class="customer-page">
+    <header class="customer-heading">
+        <h1>ویترین زیورآلات</h1>
+        <p>زیورآلات و مسکوکات طلا را بر اساس دسته‌بندی مرور کنید.</p>
+    </header>
+    <nav class="customer-filters" aria-label="دسته‌بندی محصولات">
+        <a class="customer-chip" href="?category=all" {% if not current_category or current_category == 'all' %}aria-current="true"{% endif %}>همه محصولات</a>
+        {% for category in categories %}
+            <a class="customer-chip" href="?category={{ category.slug|urlencode }}" {% if current_category == category.slug %}aria-current="true"{% endif %}>{{ category.title }}</a>
         {% endfor %}
-
+    </nav>
+    <div class="customer-catalog">
+        {% for product in products %}
+            <a class="customer-product-card" href="{% url 'customers:product_detail' product.slug %}">
+                <div class="customer-product-photo">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="" loading="lazy">
+                    {% else %}
+                        <span>بدون تصویر</span>
+                    {% endif %}
+                </div>
+                <div class="customer-product-copy">
+                    <small>{{ product.category.title }}</small>
+                    <h2>{{ product.title }}</h2>
+                    <div class="customer-product-meta">
+                        <span>{{ product.weight|floatformat:3|to_persian }} گرم</span>
+                        <span aria-hidden="true">←</span>
+                    </div>
+                </div>
+            </a>
+        {% empty %}
+            <div class="customer-empty">
+                <h2 class="font-black">محصولی در این دسته پیدا نشد</h2>
+                {% if current_category and current_category != 'all' %}
+                    <a class="customer-back mt-2" href="?category=all">مشاهده همه محصولات</a>
+                {% endif %}
+            </div>
+        {% endfor %}
     </div>
+</div>
 {% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block styles %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'customer/pages.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="customer-auth">
+    <div class="customer-auth-frame">
+        <aside class="customer-auth-brand">
+            <a href="{% url 'landing' %}">بازگشت به صفحه اصلی ←</a>
+            <strong>تجلا گلد</strong>
+        </aside>
+        <section class="customer-panel customer-auth-form">
+            <h1 class="text-xl font-black mb-5">{% block auth_heading %}{% endblock %}</h1>
+            {% block auth_form %}{% endblock %}
+        </section>
+    </div>
+</div>
+{% endblock %}

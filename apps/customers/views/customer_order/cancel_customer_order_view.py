@@ -26,9 +26,9 @@ def CancelCustomerOrderView(request, order_id: int):
     
     # ۳. ثبت پیام برای کاربر بر اساس نتیجه
     if success:
-        messages.success(request, message)
+        messages.success(request, message, extra_tags="order")
     else:
-        messages.error(request, message)
+        messages.error(request, message, extra_tags="order")
         
     # ۴. هدایت کاربر به صفحه جزئیات همان سفارش
     return redirect('customers:customer_order_detail', order_id=order_id)
