@@ -1,6 +1,16 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: Vazirmatn;
+  src: url("../landing/vazirmatn.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @theme {
+  --font-dashboard: Vazirmatn, Tahoma, sans-serif;
+
   /* ==========================================================================
      ۱. پالت رنگی پرایمری (بر اساس کدهای دقیق اسکرین‌شات)
      ========================================================================== */
