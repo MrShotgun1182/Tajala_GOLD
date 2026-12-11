@@ -2,15 +2,15 @@
 {% load static %}
 {% load numbers_filter %}
 
-{% block title %}داشبورد جامع مدیریت | تجلا گلد{% endblock %}
+{% block title %}ماشین‌حساب طلا | تجلا گلد{% endblock %}
 
-{% block admin_page_title %}اتاق فرمان و پایش هوشمند پلتفرم مدیریت{% endblock %}
+{% block admin_page_title %}ماشین‌حساب طلا{% endblock %}
 
 {% block admin_content %}
 
 <div class="max-w-7xl mx-auto px-0 md:px-2">
     <!-- هدر -->
-    <div class="mb-6 bg-white border border-primary-300/10 rounded-2xl p-4 md:p-6 shadow-sm">
+    <div class="mb-6 manage-card">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-primary-700 flex items-center justify-center shadow-md shadow-primary-700/10 shrink-0">
                 <svg class="w-5 h-5 text-secondary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -26,7 +26,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- فرم ورودی‌ها -->
-        <div class="bg-white border border-primary-300/10 rounded-2xl p-4 md:p-6 shadow-sm">
+        <div class="manage-card">
             <form method="post" class="space-y-4">
                 {% csrf_token %}
                 
@@ -89,7 +89,7 @@
         </div>
 
         <!-- فاکتور نهایی -->
-        <div class="bg-white border border-primary-300/10 rounded-2xl p-4 md:p-6 shadow-sm flex flex-col">
+        <div class="manage-card flex flex-col">
             <div class="flex-1">
                 <h2 class="text-xs font-black text-primary-700 pb-3 mb-4 border-b border-primary-300/10 flex items-center gap-2">
                     <svg class="w-4 h-4 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">

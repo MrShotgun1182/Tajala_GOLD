@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}داشبورد مدیریت | تجلا گلد{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'admin-dashboard/trials.css' %}">
+{% endblock %}
+{% block page %}
+<div class="console {{ layout }}">
+<header class="brand"><b>تجلا گلد <i lang="en">Tajala Gold</i></b><small>پنل مدیریت</small></header>
+<nav aria-label="مدیریت">
+<a aria-current="page" href="{% url 'admin_panel:admin_dashboard' %}?design={{ layout }}">پیشخوان</a>
+<a href="{% url 'admin_panel:admin_orders_list' %}">سفارش‌ها</a><a href="{% url 'admin_panel:transactions_history' %}">تراکنش‌ها</a><a href="{% url 'admin_panel:customer_list' %}">مشتریان</a><a href="{% url 'admin_panel:products_list' %}">ویترین</a>
+</nav>
+<main>
+<header class="title"><div><small>پیش‌نمایش با داده‌های نمونه</small><h1>{% if layout == 'ledger' %}دفتر مالی گالری{% elif layout == 'desk' %}میز کار مدیریت{% else %}نمای کلی گالری{% endif %}</h1></div><a class="action" href="{% url 'admin_panel:create_gold_transaction' %}">＋ ثبت تراکنش</a></header>
+<div class="modules">
+<section class="metrics" aria-label="خلاصه عملکرد">
+<div class="primary"><small>موجودی صندوق امانی</small><strong>۱٬۴۸۲٫۳۵ <em>گرم</em></strong></div>
+<div><small>مشتریان فعال</small><strong>۳۴۲ <em>نفر</em></strong></div>
+<div><small>سفارش‌های باز</small><strong>۱۸ <em>سفارش</em></strong></div>
+</section>
+<section class="chart panel">
+<header><h2>حجم تراکنش‌های طلا</h2><small>هفتهٔ اخیر · گرم</small></header>
+<div class="bars">{% for day,volume,height in week %}<div><b>{{ volume }}</b><span style="height:{{ height }}%"></span><small>{{ day }}</small></div>{% endfor %}</div>
+</section>
+<section class="tasks panel"><header><h2>کارهای امروز</h2></header>
+<a href="{% url 'admin_panel:admin_orders_list' %}"><span>بررسی سفارش‌های باز</span><b>۱۸ ←</b></a>
+<a href="{% url 'admin_panel:create_product' %}"><span>افزودن محصول به ویترین</span><b>＋</b></a>
+<a href="{% url 'admin_panel:gold_calculate' %}"><span>محاسبه قیمت طلا</span><b>←</b></a></section>
+<section class="activity panel"><header><h2>آخرین تراکنش‌ها</h2><a href="{% url 'admin_panel:transactions_history' %}">تاریخچه ←</a></header>
+<table><thead><tr><th>مشتری</th><th>عملیات</th><th>وزن (گرم)</th><th>ساعت</th></tr></thead><tbody>
+<tr><td>آوا رضایی</td><td>واریز</td><td>۷٫۱۲۵</td><td>۱۲:۴۰</td></tr>
+<tr><td>علی صادقی</td><td>برداشت</td><td>۱٫۵۰۰</td><td>۱۱:۱۵</td></tr>
+<tr><td>سارا کریمی</td><td>واریز</td><td>۳٫۸۲۰</td><td>۱۰:۲۲</td></tr>
+</tbody></table></section>
+</div></main></div>
+{% endblock %}

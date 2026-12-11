@@ -1,0 +1,71 @@
+.management {
+    --forest: #284c39;
+    --paper: #fffcf5;
+    --rule: #d7ddcd;
+    background: #f4f4eb;
+    color: #233628;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    font-family: var(--font-dashboard), Tahoma, sans-serif;
+}
+.management-menu {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding: 2rem 1rem;
+    color: #fbf8e9;
+    background: var(--forest);
+}
+.management-brand { display: block; padding: 0 1rem 2rem; font-size: 1.65rem; font-weight: 850; }
+.management-brand i { display: block; color: #dfc791; font: italic 1.1rem Georgia, serif; }
+.management-menu nav { display: grid; gap: .35rem; }
+.management-menu nav a { border-radius: .6rem; padding: .67rem 1rem; }
+.management-menu nav a:hover, .management-menu nav a[aria-current] { background: #ffffff20; }
+.management-main { width: 100%; max-width: 90rem; min-width: 0; margin-inline: auto; padding: clamp(1rem, 3vw, 3rem); }
+.management-header { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.5rem; border-bottom: 1px solid var(--rule); padding-bottom: 1.2rem; margin-bottom: 1.4rem; }
+.management-header h1 { font-size: clamp(1.35rem, 2.8vw, 2.15rem); font-weight: 850; }
+.management-header small { display: block; font-size: .78rem; color: #52624f; }
+.management-rate { margin-inline-start: auto; }
+.management-rate b { font-size: .9rem; }
+.management-header button, .manage-action { min-height: 44px; padding: .65rem 1rem; border-radius: .65rem; }
+.management-header button { border: 1px solid var(--rule); }
+.manage-action { display: inline-flex; align-items: center; background: var(--forest); color: #fff6db; font-weight: 750; }
+.management-body { overflow-wrap: anywhere; min-width: 0; }
+.management-body :is(input:not([type=checkbox],[type=radio]),select,textarea) { min-width: 0; max-width: 100%; border-color: #bac5b5; border-radius: .65rem; background-color: #fffef9; min-height: 44px; }
+.management-body table th { background: #edf0e6; color: #354d38; }
+.management-body table td { border-bottom: 1px solid var(--rule); }
+.management :focus-visible { outline: 2px solid #a87c2a; outline-offset: 3px; }
+.manage-card, .manage-toolbar { padding: clamp(1rem, 2.4vw, 1.75rem); background: var(--paper); border: 1px solid var(--rule); border-radius: 1rem; }
+.manage-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.2rem; }
+.manage-editor { max-width: 60rem; margin-inline: auto; }
+.manage-editor > div { background-color: var(--paper); border-color: var(--rule); }
+.manage-editor form { padding: clamp(1rem, 2.6vw, 2rem); }
+.manage-editor form button[type=submit] { background: var(--forest); color: white; }
+.manage-metrics { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 1rem; margin-block: 1rem; }
+.manage-metrics b { display: block; font-size: clamp(1.5rem,3vw,2.4rem); }
+.manage-metrics > :first-child { color: #fff6da; background: var(--forest); }
+.manage-summary { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
+.manage-summary h2 { font-weight: 800; font-size: 1.15rem; margin-bottom: .8rem; }
+.manage-summary table { width: 100%; text-align: start; }
+.manage-summary :is(td,th) { text-align: start; padding: .65rem .3rem; }
+.manage-links a { display: block; padding-block: .8rem; border-bottom: 1px solid var(--rule); }
+@media (max-width: 800px) {
+    .management { display: block; }
+    .management-menu { position: static; height: auto; padding: .6rem .8rem; }
+    .management-brand { padding: 0 .4rem .4rem; font-size: 1.2rem; }
+    .management-brand i { display: inline; margin-inline-start: .4rem; }
+    .management-menu nav { display: flex; flex-wrap: wrap; gap: 0; }
+    .management-menu nav a { padding: .55rem .65rem; font-size: .84rem; }
+    .management-header > div:first-child { width: 100%; }
+    .management-rate { margin-inline: 0 auto; }
+    .manage-summary { grid-template-columns: minmax(0,1fr); }
+    .manage-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
+    .manage-metrics > :first-child { grid-column: span 2; }
+}
+.manage-week { margin-bottom: 1rem; }
+.manage-week h2 { font-size: 1.15rem; font-weight: 800; }
+.manage-bars { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .35rem; margin-block: 1rem; text-align: center; }
+.manage-bars small { display: block; font-size: .73rem; }
+.manage-track { display: flex; align-items: end; justify-content: center; height: 5rem; border-bottom: 1px solid var(--rule); }
+.manage-track span { background: var(--forest); width: min(60%,3rem); border-radius: .35rem .35rem 0 0; }
