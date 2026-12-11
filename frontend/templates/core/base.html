@@ -5,14 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Tajala GOLD{% endblock %}</title>
+    {% block styles %}
     <link rel="stylesheet" href="{% static 'dist/output.css' %}">
+    {% endblock %}
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col justify-between">
 
-    <main class="flex-grow">
+    {% block page %}<main class="flex-grow">
         {% block content %}
         {% endblock %}
-    </main>
+    </main>{% endblock %}
 
 </body>
 </html>
