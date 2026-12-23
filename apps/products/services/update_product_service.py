@@ -1,7 +1,10 @@
+from django.db import transaction
+from .inventory import save_inventory
 from typing import List, Optional
 from django.core.files.uploadedfile import UploadedFile
 from products.models import ProductModel, ProductImageModel
 
+@transaction.atomic
 def UpdateProductService(
     product: ProductModel,
     category_id: Optional[int],
@@ -10,6 +13,7 @@ def UpdateProductService(
     profit_percent: float,
     wage_percent: float,
     other_costs: float,
+    inventory: dict,
     tax_percent: float,
     description: Optional[str],
     is_active: bool,
@@ -34,6 +38,8 @@ def UpdateProductService(
         product.image = image
 
     product.save()
+
+    save_inventory(product, inventory)
 
     # افزودن تصاویر جدید به گالری فرعی در صورت وجود
     if gallery_images:

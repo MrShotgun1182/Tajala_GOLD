@@ -43,7 +43,7 @@ class ProductSlugTests(TestCase):
     def test_admin_create_and_edit_preserve_link(self):
         staff = get_user_model().objects.create(phone_number="09120000000", is_staff=True)
         self.client.force_login(staff)
-        data = dict(category=self.category.pk, title="انگشتر طلا", weight="1",
+        data = dict(category=self.category.pk, title="انگشتر طلا", weight="1", stock=2, extra_weight=["0.2", "0.3"], extra_stock=[0, 3],
                     profit_percent=0, wage_percent=0, other_costs=0, tax_percent=0)
         image = BytesIO()
         Image.new("RGB", (1, 1)).save(image, "PNG")
@@ -58,8 +58,12 @@ class ProductSlugTests(TestCase):
         ProductModel.objects.filter(pk=product.pk).update(slug="legacy-ring")
         url = reverse("admin_panel:edit_product", args=["legacy-ring"])
         self.assertNotContains(self.client.get(url), 'name="slug"')
+        data["inventory_version"] = self.client.get(url).context["form"].initial["inventory_version"]
+        self.assertEqual(list(product.variants.values_list("stock", flat=True)), [0, 3, 2])
+        data["stock"] = 4
         response = self.client.post(url, {**data, "title": "حلقه", "slug": "override"})
         self.assertRedirects(response, url, fetch_redirect_response=False)
         product.refresh_from_db()
         self.assertEqual(product.title, "حلقه")
+        self.assertEqual(product.available_stock, 7)
         self.assertEqual(product.slug, "legacy-ring")

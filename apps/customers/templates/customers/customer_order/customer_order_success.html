@@ -29,7 +29,7 @@
             </div>
             <div class="flex justify-between items-center gap-3 text-sm">
                 <span class="text-surface-500 font-bold">محصول سفارش داده‌شده:</span>
-                <span class="font-bold text-surface-800">{{ order.product.title }}</span>
+                <span class="font-bold text-surface-800">{{ order.product.title }} · {{ order.quantity|to_persian }} × {{ order.weight|floatformat:3|to_persian }} گرم</span>
             </div>
             <div class="flex justify-between items-center gap-3 text-sm">
                 <span class="text-surface-500 font-bold">مبلغ کل قفل‌شده:</span>

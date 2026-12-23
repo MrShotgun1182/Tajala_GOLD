@@ -5,7 +5,7 @@ def GetActiveProductsService():
     """
     دریافت تمام محصولات فعال ویترین به همراه دسته‌بندی آن‌ها (استفاده از select_related برای بهینه‌سازی کوئری)
     """
-    return models.ProductModel.objects.filter(is_active=True).select_related('category').order_by('-created_at')
+    return models.ProductModel.objects.filter(is_active=True).select_related('category').prefetch_related('variants').order_by('-created_at')
 
 def GetProductBySlugService(slug: str) -> models.ProductModel:
     """

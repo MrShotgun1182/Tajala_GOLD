@@ -1,0 +1,12 @@
+{% load l10n %}
+<div class="grid grid-cols-2 gap-3 border-t pt-3">
+    <label>وزن (گرم)
+        <input type="number" name="extra_weight" step="0.001" min="0.001" required
+               class="border rounded-xl p-2 w-full" value="{{ weight|unlocalize }}">
+    </label>
+    <label>موجودی (عدد)
+        <input type="number" name="extra_stock" min="0" required
+               class="border rounded-xl p-2 w-full" value="{{ stock|unlocalize }}">
+    </label>
+    <button type="button" data-remove class="text-red-600">حذف وزن</button>
+</div>

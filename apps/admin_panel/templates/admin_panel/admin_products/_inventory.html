@@ -1,0 +1,27 @@
+{% load l10n %}
+<fieldset class="space-y-3 rounded-xl border border-slate-200 p-4">
+    <legend class="font-bold">موجودی به تفکیک وزن</legend>
+    {{ form.inventory_version }}
+    <label for="id_stock">تعداد موجود برای وزن اصلی بالا</label>
+    <input id="id_stock" name="stock" type="number" min="0" required
+           value="{{ form.stock.value|unlocalize }}" class="border rounded-xl p-2 w-full">
+    <div class="text-red-600">{{ form.stock.errors }}</div>
+    <p class="text-sm">وزن را به گرم بنویسید. ۲۰۰ سوت برابر ۰٫۲۰۰ گرم است. موجودی صفر یعنی ناموجود.</p>
+    <div id="weights" class="space-y-3">
+        {% for weight, stock in form.extra_rows %}
+            {% include "admin_panel/admin_products/_weight_row.html" %}
+        {% endfor %}
+    </div>
+    <template id="weight-template">{% include "admin_panel/admin_products/_weight_row.html" %}</template>
+    <button type="button" class="font-bold text-primary-700" id="add-weight">+ افزودن وزن دیگر</button>
+</fieldset>
+<script>
+    const weights = document.getElementById('weights');
+    document.getElementById('add-weight').onclick = () => {
+        weights.append(document.getElementById('weight-template').content.cloneNode(true));
+        weights.lastElementChild.querySelector('input').focus();
+    };
+    weights.addEventListener('click', event => {
+        if (event.target.matches('[data-remove]')) event.target.parentElement.remove();
+    });
+</script>

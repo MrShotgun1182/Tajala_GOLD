@@ -23,6 +23,7 @@ def AdminCreateProductView(request):
                 category_id=cleaned_data['category'].id if cleaned_data['category'] else None,
                 title=cleaned_data['title'],
                 weight=cleaned_data['weight'],
+                inventory=cleaned_data['inventory'],
                 profit_percent=cleaned_data['profit_percent'],
                 wage_percent=cleaned_data['wage_percent'],
                 other_costs=cleaned_data['other_costs'],

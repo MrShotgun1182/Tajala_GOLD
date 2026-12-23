@@ -87,3 +87,25 @@ class ProductModel(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.weight} گرم)"
+
+
+    @property
+    def available_stock(self):
+        return sum(item.stock for item in self.variants.all())
+
+
+class ProductVariant(models.Model):
+    product = models.ForeignKey(ProductModel, related_name="variants", on_delete=models.CASCADE)
+    weight = models.DecimalField("وزن (گرم)", max_digits=6, decimal_places=3)
+    stock = models.PositiveIntegerField("موجودی", default=0)
+
+    class Meta:
+        ordering = ["weight"]
+        constraints = [
+            models.UniqueConstraint(fields=["product", "weight"], name="unique_product_weight"),
+            models.CheckConstraint(condition=models.Q(weight__gt=0), name="positive_variant_weight"),
+        ]
+
+    @property
+    def soot(self):
+        return int(self.weight * 1000)

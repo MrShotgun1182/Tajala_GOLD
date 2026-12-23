@@ -100,7 +100,7 @@
                         <p class="wrap-anywhere text-sm font-bold text-primary-900">{{ order.product.title }}</p>
                         <p class="mt-1 text-xs text-primary-800">
                             سفارش <bdi dir="ltr">{{ order.id|to_persian }}</bdi>
-                            · <bdi dir="ltr">{{ order.weight|floatformat:"-3u"|to_persian }}</bdi> گرم
+                            · <bdi dir="ltr">{{ order.quantity|to_persian }} × {{ order.weight|floatformat:"-3u"|to_persian }}</bdi> گرم
                         </p>
                     </div>
                     <span class="rounded-md bg-surface-200 px-2 py-1 text-xs font-bold text-primary-900">{{ order.get_status_display }}</span>

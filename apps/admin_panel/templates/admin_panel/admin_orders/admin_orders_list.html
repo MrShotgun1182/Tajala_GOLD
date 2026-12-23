@@ -8,6 +8,7 @@
 {% block admin_page_title %}📦 مدیریت سفارشات مشتریان{% endblock %}
 
 {% block admin_content %}
+    {% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
 
 <!-- نوار ابزار: جستجو و فیلترها - بهینه شده برای موبایل -->
 <div class="manage-toolbar">
@@ -130,7 +131,7 @@
                             <span class="text-sm font-semibold text-primary-700">{{ order.product.title }}</span>
                         </div>
                     </td>
-                    <td class="px-4 py-3 text-sm text-primary-700 whitespace-nowrap">{{ order.weight|floatformat:3|to_persian }}</td>
+                    <td class="px-4 py-3 text-sm text-primary-700 whitespace-nowrap">{{ order.quantity|to_persian }} × {{ order.weight|floatformat:3|to_persian }}</td>
                     <td class="px-4 py-3">
                         <span class="text-sm font-bold text-primary-800 whitespace-nowrap">{{ order.total_price|intcomma|to_persian }}</span>
                         <span class="text-[10px] text-primary-400 mr-0.5">ریال</span>
@@ -229,7 +230,7 @@
                             <span class="font-semibold text-primary-700 truncate max-w-[100px]">{{ order.product.title }}</span>
                         </div>
                         <span class="text-primary-400">|</span>
-                        <span class="text-primary-600">{{ order.weight|floatformat:3|to_persian }} گرم</span>
+                        <span class="text-primary-600">{{ order.quantity|to_persian }} × {{ order.weight|floatformat:3|to_persian }} گرم</span>
                     </div>
                 </div>
                 

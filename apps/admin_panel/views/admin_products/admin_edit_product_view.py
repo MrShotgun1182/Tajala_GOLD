@@ -1,14 +1,19 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 from admin_panel import forms
-from products.services.get_product_for_admin_service import GetProductForAdminService
+from django.db import transaction
+from products.models import ProductModel
 from products.services.update_product_service import UpdateProductService
 
+@transaction.atomic
 def AdminEditProductView(request, slug: str):
     """
     ویوی مدیریت جهت نمایش و پردازش فرم ویرایش محصول
     """
-    product = GetProductForAdminService(slug=slug)
+    products = ProductModel.objects.all()
+    if request.method == "POST":
+        products = products.select_for_update()
+    product = get_object_or_404(products, slug=slug)
 
     if request.method == 'POST':
         form = forms.ProductForm(request.POST, request.FILES, instance=product)
@@ -21,6 +26,7 @@ def AdminEditProductView(request, slug: str):
                 category_id=cleaned_data['category'].id if cleaned_data['category'] else None,
                 title=cleaned_data['title'],
                 weight=cleaned_data['weight'],
+                inventory=cleaned_data['inventory'],
                 profit_percent=cleaned_data['profit_percent'],
                 wage_percent=cleaned_data['wage_percent'],
                 other_costs=cleaned_data['other_costs'],

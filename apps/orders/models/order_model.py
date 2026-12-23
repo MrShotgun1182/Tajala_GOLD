@@ -28,6 +28,10 @@ class OrderModel(models.Model):
         related_name='orders',
         verbose_name="محصول سفارش داده شده"
     )
+    # سفارش‌های قدیمی از موجودی کسر نشده‌اند و متغیر وزن ندارند.
+    variant = models.ForeignKey(products_models.ProductVariant, null=True, editable=False,
+                                on_delete=models.PROTECT, related_name="orders")
+    quantity = models.PositiveIntegerField("تعداد", default=1)
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
@@ -37,8 +41,8 @@ class OrderModel(models.Model):
 
     # ===== Snapshot ورودی‌های محاسبه قیمت در لحظه ثبت سفارش =====
     gold_price_per_gram = models.DecimalField(
-        max_digits=15,
-        decimal_places=0,
+        max_digits=17,
+        decimal_places=2,
         verbose_name="قیمت هر گرم طلا خام (ریال)"
     )
     weight = models.DecimalField(
@@ -79,6 +83,9 @@ class OrderModel(models.Model):
         verbose_name = "سفارش مشتری"
         verbose_name_plural = "سفارشات مشتریان"
         ordering = ['-created_at']
+        constraints = [
+            models.CheckConstraint(condition=models.Q(quantity__gt=0), name="order_positive_quantity"),
+        ]
 
     def __str__(self):
         return f"سفارش شماره {self.id} - {self.customer.full_name} ({self.product.title})"
@@ -89,7 +96,7 @@ class OrderModel(models.Model):
     @property
     def raw_gold_price(self) -> Decimal:
         """قیمت طلای خام"""
-        return self.weight * self.gold_price_per_gram
+        return self.weight * self.gold_price_per_gram * self.quantity
 
     @property
     def wage_amount(self) -> Decimal:
@@ -107,7 +114,14 @@ class OrderModel(models.Model):
         return (self.wage_amount + self.profit_amount) * (self.tax_percent / Decimal('100'))
 
     @property
+    def total_other_costs(self):
+        return self.other_costs * self.quantity
+
+    @property
     def total_price(self) -> Decimal:
         """قیمت کل نهایی فاکتور"""
+        if self.variant_id:
+            from orders.services.calculate_order_price_service import CalculateOrderPriceService
+            return CalculateOrderPriceService(self, self.gold_price_per_gram, self.weight, self.quantity)["total_price"]
         total = self.raw_gold_price + self.wage_amount + self.profit_amount + self.tax_amount + self.other_costs
         return round(total)

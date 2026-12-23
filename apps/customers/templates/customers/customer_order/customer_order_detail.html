@@ -76,11 +76,11 @@
                 </div>
                 <div class="flex justify-between items-center gap-3 py-2 border-b border-primary-200/50">
                     <span class="text-sm text-primary-500">وزن محصول</span>
-                    <span class="text-sm font-semibold text-primary-700">{{ order.weight|floatformat:3|to_persian }} گرم</span>
+                    <span class="text-sm font-semibold text-primary-700">{{ order.quantity|to_persian }} × {{ order.weight|floatformat:3|to_persian }} گرم</span>
                 </div>
                 <div class="flex justify-between items-center gap-3 py-2 border-b border-primary-200/50">
                     <span class="text-sm text-primary-500">قیمت طلای خام</span>
-                    <span class="text-sm font-semibold text-primary-700">{{ order.raw_gold_price|intcomma|to_persian }} ریال</span>
+                    <span class="text-sm font-semibold text-primary-700">{{ order.raw_gold_price|floatformat:"0g"|to_persian }} ریال</span>
                 </div>
 
                 <!-- ردیف: اجرت -->
@@ -90,7 +90,7 @@
                 </div>
                 <div class="flex justify-between items-center gap-3 py-2 border-b border-primary-200/50 pr-4">
                     <span class="text-xs text-primary-400">مبلغ اجرت</span>
-                    <span class="text-sm font-semibold text-primary-700">{{ order.wage_amount|intcomma|to_persian }} ریال</span>
+                    <span class="text-sm font-semibold text-primary-700">{{ order.wage_amount|floatformat:"0g"|to_persian }} ریال</span>
                 </div>
 
                 <!-- ردیف: سود -->
@@ -100,7 +100,7 @@
                 </div>
                 <div class="flex justify-between items-center gap-3 py-2 border-b border-primary-200/50 pr-4">
                     <span class="text-xs text-primary-400">مبلغ سود</span>
-                    <span class="text-sm font-semibold text-primary-700">{{ order.profit_amount|intcomma|to_persian }} ریال</span>
+                    <span class="text-sm font-semibold text-primary-700">{{ order.profit_amount|floatformat:"0g"|to_persian }} ریال</span>
                 </div>
 
                 <!-- ردیف: مالیات -->
@@ -110,14 +110,14 @@
                 </div>
                 <div class="flex justify-between items-center gap-3 py-2 border-b border-primary-200/50 pr-4">
                     <span class="text-xs text-primary-400">مبلغ مالیات</span>
-                    <span class="text-sm font-semibold text-primary-700">{{ order.tax_amount|intcomma|to_persian }} ریال</span>
+                    <span class="text-sm font-semibold text-primary-700">{{ order.tax_amount|floatformat:"0g"|to_persian }} ریال</span>
                 </div>
 
                 <!-- ردیف: هزینه‌های جانبی -->
-                {% if order.other_costs > 0 %}
+                {% if order.total_other_costs > 0 %}
                 <div class="flex justify-between items-center gap-3 py-2 border-b border-primary-200/50">
                     <span class="text-sm text-primary-500">هزینه‌های جانبی</span>
-                    <span class="text-sm font-semibold text-primary-700">{{ order.other_costs|intcomma|to_persian }} ریال</span>
+                    <span class="text-sm font-semibold text-primary-700">{{ order.total_other_costs|intcomma|to_persian }} ریال</span>
                 </div>
                 {% endif %}
 

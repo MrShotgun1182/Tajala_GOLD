@@ -1,9 +1,12 @@
+from django.db import transaction
+from .inventory import save_inventory
 from products import models
 from decimal import Decimal
 from django.core.files.uploadedfile import UploadedFile
 from typing import Optional, List
 
 
+@transaction.atomic
 def CreateProductService(
     category_id: int,
     title: str,
@@ -12,6 +15,7 @@ def CreateProductService(
     profit_percent: Decimal,
     wage_percent: Decimal,
     other_costs: int,
+    inventory: dict,
     tax_percent: Decimal,
     description: Optional[str] = None,
     is_active: bool = True,
@@ -50,6 +54,8 @@ def CreateProductService(
         is_active=is_active
     )
     
+    save_inventory(product, inventory)
+
     # اگر تصاویر فرعی برای گالری ارسال شده بود، ذخیره می‌کنیم
     if gallery_images:
         for img in gallery_images:

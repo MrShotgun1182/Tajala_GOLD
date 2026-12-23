@@ -15,6 +15,15 @@ def AdminOrdersListView(request):
     if request.user.role != 'admin' and not request.user.is_staff:
         return redirect('accounts:login')
         
+    if request.method == "POST":
+        order_id = request.POST.get("order_id", "")
+        if order_id.isdecimal() and len(order_id) <= 18:
+            ok, message = orders_services.ChangeOrderStatusService(int(order_id), request.POST.get("status"))
+            (messages.success if ok else messages.error)(request, message)
+        else:
+            messages.error(request, "شماره سفارش معتبر نیست.")
+        return redirect("admin_panel:admin_orders_list")
+
     # ۲. دریافت پارامترهای جستجو، فیلتر و شماره صفحه از URL
     status_filter = request.GET.get('status', '').strip()
     search_query = request.GET.get('q', '').strip()

@@ -1,43 +1,58 @@
-from decimal import Decimal
-from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth.decorators import login_required
+from django import forms
 from django.contrib import messages
-from products import models as products_models
-from gold import services as gold_services
-from orders import services as orders_services
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
+
+from gold.services import GetLatestGoldPriceService
+from orders.services import CalculateOrderPriceService, CreateOrderService, OrderError
+from products.models import ProductModel
+
+
+class SelectionForm(forms.Form):
+    variant = forms.IntegerField(min_value=1, max_value=2**63 - 1)
+    quantity = forms.IntegerField(min_value=1, max_value=2147483647)
 
 
 @login_required
-def CustomerOrderCheckoutView(request, slug: str):
-    """
-    ویوی پیش‌فاکتور و ثبت سفارش آنلاین برای مشتری
-    """
-    product = get_object_or_404(products_models.ProductModel, slug=slug, is_active=True)
-    customer = getattr(request.user, 'customer_profile', None)
-
-    # بررسی کامل بودن پروفایل مشتری
+@require_http_methods(["GET", "POST"])
+def CustomerOrderCheckoutView(request, slug):
+    product = get_object_or_404(ProductModel, slug=slug, is_active=True)
+    customer = getattr(request.user, "customer_profile", None)
     if not customer:
         messages.error(request, "لطفاً ابتدا پروفایل کاربری خود را تکمیل کنید.")
-        return redirect('customers:customer_dashboard')
+        return redirect("customers:customer_dashboard")
 
-    # دریافت آخرین قیمت روز طلا از لایه سرویس اختصاصی gold
-    latest_gold_price = gold_services.GetLatestGoldPriceService()
-    gold_price_per_gram = Decimal(str(latest_gold_price)) if latest_gold_price else Decimal('0')
+    data = request.POST if request.method == "POST" else request.GET.copy()
+    if request.method == "GET":
+        # نشانی قدیمی پیش‌فاکتور برای محصول تک‌وزنی
+        if "variant" not in data:
+            options = list(product.variants.values_list("pk", flat=True)[:2])
+            if len(options) == 1:
+                data["variant"] = options[0]
+        data.setdefault("quantity", 1)
+    form = SelectionForm(data)
+    try:
+        if not form.is_valid():
+            raise OrderError("وزن و تعداد معتبر انتخاب کنید.")
+        quantity = form.cleaned_data["quantity"]
+        variant = product.variants.filter(pk=form.cleaned_data["variant"], stock__gte=quantity).first()
+        if not variant:
+            raise OrderError("موجودی وزن انتخابی برای این تعداد کافی نیست.")
+        if request.method == "POST":
+            order = CreateOrderService(
+                customer, product, variant.pk, quantity, expected_total=data.get("quoted_total", "")
+            )
+            messages.success(request, f"سفارش شماره {order.pk} با موفقیت ثبت شد.")
+            return redirect("customers:order_success", order_id=order.pk)
+        price = GetLatestGoldPriceService()
+        if not price or price <= 0:
+            raise OrderError("قیمت روز طلا در دسترس نیست.")
+    except OrderError as error:
+        messages.error(request, str(error))
+        return redirect("customers:product_detail", slug=slug)
 
-    # محاسبه اجزای قیمت با استفاده از سرویس مرجع محاسبات
-    price_breakdown = orders_services.CalculateOrderPriceService(
-        product=product,
-        gold_price_per_gram=gold_price_per_gram
-    )
-
-    # پردازش ثبت سفارش نهایی
-    if request.method == 'POST':
-        order = orders_services.CreateOrderService(customer=customer, product=product)
-        messages.success(request, f"سفارش شماره #{order.id} با موفقیت ثبت شد.")
-        return redirect('customers:order_success', order_id=order.id)
-
-    context = {
-        'product': product,
-        'price_breakdown': price_breakdown,
-    }
-    return render(request, 'customers/customer_order/customer_order_checkout.html', context)
+    return render(request, "customers/customer_order/customer_order_checkout.html", {
+        "product": product, "variant": variant, "quantity": quantity,
+        "price_breakdown": CalculateOrderPriceService(product, price, variant.weight, quantity),
+    })

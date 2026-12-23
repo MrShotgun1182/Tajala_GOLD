@@ -30,7 +30,7 @@
                     <small>{{ product.category.title }}</small>
                     <h2>{{ product.title }}</h2>
                     <div class="customer-product-meta">
-                        <span>{{ product.weight|floatformat:3|to_persian }} گرم</span>
+                        <span>{% if not product.available_stock %}ناموجود{% elif product.variants.all|length > 1 %}چند وزن{% else %}{{ product.weight|floatformat:3|to_persian }} گرم{% endif %}</span>
                         <span aria-hidden="true">←</span>
                     </div>
                 </div>

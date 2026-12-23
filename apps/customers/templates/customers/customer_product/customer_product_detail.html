@@ -43,11 +43,28 @@
 
         <!-- ===== ستون اطلاعات محصول (اختصاص ۸ ستون از ۱۲ ستون برای فضای گسترده‌تر) ===== -->
         <div class="customer-panel space-y-5 min-w-0">
-            <!-- ===== باکس قیمت لحظه‌ای ===== -->
+            {% for message in messages %}<p role="alert" class="text-red-600">{{ message }}</p>{% endfor %}
+        <fieldset class="space-y-3">
+            <legend class="font-bold">انتخاب وزن</legend>
+            <div class="flex flex-wrap gap-2">
+                {% for item in variants %}
+                    {% if item.stock %}
+                    <a href="?variant={{ item.pk }}" {% if item == selected %}aria-current="true"{% endif %}
+                       class="customer-action {% if item == selected %}customer-action-primary{% endif %}">
+                        {{ item.weight|floatformat:3|to_persian }} گرم ({{ item.soot|to_persian }} سوت)
+                        · موجودی {{ item.stock|to_persian }}
+                    </a>
+                    {% else %}
+                    <span class="p-3 text-surface-500">{{ item.weight|floatformat:3|to_persian }} گرم · ناموجود</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </fieldset>
+        <!-- ===== باکس قیمت لحظه‌ای ===== -->
             <div class="bg-gradient-to-br from-primary-50 to-secondary-50 border border-primary-200/30 rounded-xl p-4 shadow-sm">
                 <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                     <div>
-                        <span class="text-[10px] font-black text-surface-500 uppercase tracking-wider">قیمت لحظه‌ای</span>
+                        <span class="text-[10px] font-black text-surface-500 uppercase tracking-wider">قیمت لحظه‌ای یک عدد</span>
                         {% if price_error %}
                             <div class="text-danger text-xs font-bold mt-1">{{ price_error }}</div>
                         {% elif price_data %}
@@ -121,7 +138,7 @@
                 <div class="divide-y divide-primary-300/10">
                     <div class="flex justify-between items-center gap-3 px-4 py-3 text-xs">
                         <span class="text-surface-500 font-bold">وزن دقیق استاندارد</span>
-                        <span class="font-black text-surface-900 tracking-wide font-mono">{{ product.weight|floatformat:3|to_persian }} <span class="text-[10px] font-normal text-surface-400">گرم</span></span>
+                        <span class="font-black text-surface-900 tracking-wide font-mono">{{ selected.weight|default:product.weight|floatformat:3|to_persian }} <span class="text-[10px] font-normal text-surface-400">گرم</span></span>
                     </div>
                     <div class="flex justify-between items-center gap-3 px-4 py-3 text-xs">
                         <span class="text-surface-500 font-bold">عیار رسمی استاندارد ملی</span>
@@ -136,10 +153,16 @@
 
             <!-- دکمه‌های عملیاتی اَکشن کاملاً منطبق با پالت رنگی تعبیه‌شده -->
             <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                <a href="{% url 'customers:order_checkout' product.slug %}" class="customer-action customer-action-primary flex-1">
-                    ثبت سفارش ساخت/خرید
-                </a>
-                
+                {% if price_data and selected.stock %}
+                <form method="get" action="{% url 'customers:order_checkout' product.slug %}" class="flex flex-wrap gap-3">
+                    <input type="hidden" name="variant" value="{{ selected.pk }}">
+                    <label>تعداد
+                        <input type="number" name="quantity" min="1" max="{{ selected.stock|stringformat:'d' }}"
+                               required value="1" class="border rounded-xl p-2 w-24">
+                    </label>
+                    <button class="customer-action customer-action-primary" type="submit">مشاهده پیش‌فاکتور</button>
+                </form>
+                {% endif %}
                 <button id="goal-btn" type="button" onclick="toggleGoal(this)" data-url="{% url 'customers:toggle_goal' product.slug %}" aria-pressed="{{ is_targeted|yesno:'true,false' }}"
                         class="customer-action cursor-pointer">
                     <svg id="goal-icon" class="w-4 h-4 text-primary-600 transition-colors" 
