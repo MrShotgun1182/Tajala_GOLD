@@ -90,6 +90,13 @@ class ProductModel(models.Model):
 
 
     @property
+    def default_variant(self):
+        available = [item for item in self.variants.all() if item.stock]
+        if not available:
+            return None
+        return next((item for item in available if item.weight == self.weight), available[0])
+
+    @property
     def available_stock(self):
         return sum(item.stock for item in self.variants.all())
 

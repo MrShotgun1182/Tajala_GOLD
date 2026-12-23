@@ -7,6 +7,7 @@ from django.db import connection, connections
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, TransactionTestCase, skipUnlessDBFeature
 from django.urls import reverse
+from django.utils import timezone
 
 from categorys.models import ProductCategoryModel
 from customers.models import CustomerModel
@@ -29,7 +30,7 @@ class InventoryFixture:
         )
         self.small = self.product.variants.create(weight=Decimal("0.200"), stock=1)
         self.large = self.product.variants.create(weight=Decimal("0.400"), stock=2)
-        GoldPrice.objects.create(price=Decimal("1000000.50"))
+        GoldPrice.objects.create(published_at=timezone.now(), price=Decimal("1000000.50"))
         self.url = reverse("customers:order_checkout", args=[self.product.slug])
 
     def buy(self, quantity=1):
@@ -52,7 +53,7 @@ class InventoryTests(InventoryFixture, TestCase):
         self.assertEqual(order.weight, self.large.weight)
         self.assertEqual(order.quantity, 2)
         self.assertEqual(order.gold_price_per_gram, Decimal("1000000.50"))
-        GoldPrice.objects.create(price=1)
+        GoldPrice.objects.create(published_at=timezone.now(), price=1)
         ProductModel.objects.update(wage_percent=0)
         order.refresh_from_db()
         self.assertEqual(order.total_price, quote["total_price"])
@@ -68,7 +69,7 @@ class InventoryTests(InventoryFixture, TestCase):
         response = self.client.get(self.url)
         total = str(response.context["price_breakdown"]["total_price"])
         self.assertContains(response, f'name="quoted_total" value="{total}"')
-        GoldPrice.objects.create(price=1200000)
+        GoldPrice.objects.create(published_at=timezone.now(), price=1200000)
         self.client.post(self.url, {"quantity": 1, "variant": self.small.pk, "quoted_total": total})
         self.assertFalse(OrderModel.objects.exists())
         self.assertEqual(self.product.available_stock, 1)

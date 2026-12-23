@@ -132,7 +132,7 @@
                     <div class="flex flex-col text-left px-2 leading-tight">
                         <span class="text-[8px] text-primary-600/60 font-bold">قیمت</span>
                         <div class="flex items-center gap-0.5">
-                            <span class="text-primary-700 font-black text-xs tracking-wide">{{ gold_price|three_digits|to_persian }}</span>
+                            <span class="text-primary-700 font-black text-xs tracking-wide">{% if gold_price %}{{ gold_price|three_digits|to_persian }}{% else %}در دسترس نیست{% endif %}</span>
                         </div>
                     </div>
                 </div>
@@ -152,8 +152,8 @@
                         <div class="flex flex-col text-left leading-tight">
                             <span class="text-[9px] text-primary-600/60 font-bold">قیمت طلا (۱۸ عیار)</span>
                             <div class="flex items-center gap-1">
-                                <span class="text-primary-700 font-black text-sm tracking-wide">{{ gold_price|three_digits|to_persian }}</span>
-                                <span class="text-[9px] text-primary-600/50">ریال</span>
+                                <span class="text-primary-700 font-black text-sm tracking-wide">{% if gold_price %}{{ gold_price|three_digits|to_persian }}{% else %}در دسترس نیست{% endif %}</span>
+                                {% if gold_price %}<span class="text-[9px] text-primary-600/50">ریال</span>{% endif %}
                             </div>
                         </div>
                     </div>

@@ -6,6 +6,6 @@ def GetProductDetailService(slug: str) -> models.ProductModel:
     """
     try:
         # با prefetch_related تصاویر گالری فرعی را یک‌جا واکشی می‌کنیم تا کوئری اضافه نخورد
-        return models.ProductModel.objects.filter(is_active=True).prefetch_related('images').get(slug=slug)
+        return models.ProductModel.objects.filter(is_active=True).prefetch_related('images', 'variants').get(slug=slug)
     except models.ProductModel.DoesNotExist:
         return None

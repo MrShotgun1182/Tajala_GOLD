@@ -146,3 +146,7 @@ CACHES = {
 CELERY_BROKER_URL = 'redis://tajala_redis:6379/1'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
+
+GOLD_RATE_MAX_AGE_SECONDS = int(os.environ.get("GOLD_RATE_MAX_AGE_SECONDS", "600"))
+if GOLD_RATE_MAX_AGE_SECONDS <= 0:
+    raise ValueError("GOLD_RATE_MAX_AGE_SECONDS must be positive")

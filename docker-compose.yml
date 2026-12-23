@@ -37,6 +37,7 @@ services:
     ports:
       - "8000:8000"
     environment:
+      - GOLD_RATE_MAX_AGE_SECONDS=${GOLD_RATE_MAX_AGE_SECONDS:-600}
       - DB_HOST=db
       - DB_NAME=tajala_gold_db
       - DB_USER=tajala_admin
@@ -49,6 +50,9 @@ services:
   celery:
       build: .
       container_name: tajala_celery
+      environment:
+        - ARZHAAM_APP_KEY=${ARZHAAM_APP_KEY:-}
+        - GOLD_RATE_MAX_AGE_SECONDS=${GOLD_RATE_MAX_AGE_SECONDS:-600}
       command: celery -A core worker --loglevel=info
       volumes:
         - .:/app

@@ -13,7 +13,7 @@ def CustomerGoldBalanceTag(user) -> dict:
     # مقادیر پیش‌فرض برای کاربران احراز هویت نشده یا در صورت بروز خطا
     default_data = {
         'gold_balance': Decimal('0.000'),
-        'rial_balance': Decimal('0.00')
+        'rial_balance': None
     }
 
     if not user or not user.is_authenticated:
@@ -29,11 +29,9 @@ def CustomerGoldBalanceTag(user) -> dict:
 
         # ۲. دریافت آخرین قیمت ثبت شده طلا (از سرویس جدید)
         latest_price = GetLatestGoldPriceService()
-        if not latest_price:
-            latest_price = Decimal('0.00')
 
         # ۳. محاسبه ارزش ریالی موجودی طلا
-        rial_balance = gold_balance * latest_price
+        rial_balance = gold_balance * latest_price if latest_price else None
 
         return {
             'gold_balance': gold_balance,

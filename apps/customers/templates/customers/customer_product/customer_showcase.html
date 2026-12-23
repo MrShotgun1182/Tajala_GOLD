@@ -29,8 +29,15 @@
                 <div class="customer-product-copy">
                     <small>{{ product.category.title }}</small>
                     <h2>{{ product.title }}</h2>
+                    {% if product.preview_variant %}
+                        {% if product.preview_price %}
+                            <strong>{{ product.preview_price|three_digits|to_persian }} ریال</strong>
+                        {% else %}
+                            <small>قیمت در دسترس نیست</small>
+                        {% endif %}
+                    {% endif %}
                     <div class="customer-product-meta">
-                        <span>{% if not product.available_stock %}ناموجود{% elif product.variants.all|length > 1 %}چند وزن{% else %}{{ product.weight|floatformat:3|to_persian }} گرم{% endif %}</span>
+                        <span>{% if product.preview_variant %}{{ product.preview_variant.weight|floatformat:3|to_persian }} گرم{% if product.variants.all|length > 1 %} · انتخاب وزن{% endif %}{% else %}ناموجود{% endif %}</span>
                         <span aria-hidden="true">←</span>
                     </div>
                 </div>

@@ -23,7 +23,7 @@
     <main class="management-main">
         <header class="management-header">
             <div><small>مدیریت گالری</small><h1>{% block admin_page_title %}نمای کلی گالری{% endblock %}</h1></div>
-            <div class="management-rate"><small>هر گرم طلای ۱۸ عیار</small><b>{{ gold_price|three_digits|to_persian }} ریال</b></div>
+            <div class="management-rate"><small>هر گرم طلای ۱۸ عیار</small><b>{% if gold_price %}{{ gold_price|three_digits|to_persian }} ریال{% else %}در دسترس نیست{% endif %}</b></div>
             <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">خروج</button></form>
         </header>
         <div class="management-body">{% block admin_content %}{% endblock %}</div>

@@ -12,10 +12,7 @@ def ProductDetailView(request, slug):
     if not product:
         raise Http404("محصول مورد نظر یافت نشد.")
     variants = list(product.variants.all())
-    available = [item for item in variants if item.stock]
-    selected = next((v for v in available if v.weight == product.weight), None)
-    if not selected and available:
-        selected = available[0]
+    selected = product.default_variant
     if "variant" in request.GET:
         selected = next((v for v in variants if str(v.pk) == request.GET["variant"]), None)
         if not selected:
