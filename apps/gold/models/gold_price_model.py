@@ -14,3 +14,8 @@ class GoldPrice(models.Model):
 
     def __str__(self):
         return f"{self.price} ({self.created_at.strftime('%H:%M:%S')})"
+
+
+class GoldRefreshGate(models.Model):
+    """One durable reservation shared by every worker and manual execution."""
+    next_allowed_at = models.DateTimeField()

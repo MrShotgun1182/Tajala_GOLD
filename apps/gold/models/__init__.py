@@ -1,1 +1,1 @@
-from .gold_price_model import GoldPrice
+from .gold_price_model import GoldPrice, GoldRefreshGate

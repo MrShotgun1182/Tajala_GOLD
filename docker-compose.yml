@@ -51,7 +51,7 @@ services:
       build: .
       container_name: tajala_celery
       environment:
-        - ARZHAAM_APP_KEY=${ARZHAAM_APP_KEY:-}
+        - ARZDIGITAL_API_KEY=${ARZDIGITAL_API_KEY:-}
         - GOLD_RATE_MAX_AGE_SECONDS=${GOLD_RATE_MAX_AGE_SECONDS:-600}
       command: celery -A core worker --loglevel=info
       volumes:

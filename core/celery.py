@@ -13,10 +13,10 @@ app.config_from_object('django.conf:settings', namespace='CELERY')
 # جستجوی خودکار در تمام اپ‌ها برای پیدا کردن تسک‌ها (فایل‌های tasks.py)
 app.autodiscover_tasks()
 
-# برنامه زمان‌بندی: تعریف کارِ تکرار شونده (هر ۲ دقیقه)
+# بررسی محلی هر دقیقه؛ مجوز تماس با سرویس هر شش دقیقه در پایگاه داده صادر می‌شود.
 app.conf.beat_schedule = {
-    'fetch-gold-price-every-two-minutes': {
+    'check-gold-refresh-window': {
         'task': 'apps.gold.tasks.get_gold_price_task.GetGoldPriceTask', # آدرس و نام دقیق با کمل‌کیس
-        'schedule': crontab(minute='*/2'),
+        'schedule': crontab(minute='*'),
     },
 }
