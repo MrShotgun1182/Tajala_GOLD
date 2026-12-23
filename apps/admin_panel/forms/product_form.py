@@ -9,7 +9,6 @@ class ProductForm(forms.ModelForm):
         fields = [
             'category',
             'title',
-            'slug',
             'weight',
             'profit_percent',
             'wage_percent',

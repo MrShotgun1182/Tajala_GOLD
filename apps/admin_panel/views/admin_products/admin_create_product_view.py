@@ -22,7 +22,6 @@ def AdminCreateProductView(request):
             product = CreateProductService(
                 category_id=cleaned_data['category'].id if cleaned_data['category'] else None,
                 title=cleaned_data['title'],
-                slug=cleaned_data['slug'],
                 weight=cleaned_data['weight'],
                 profit_percent=cleaned_data['profit_percent'],
                 wage_percent=cleaned_data['wage_percent'],

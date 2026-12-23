@@ -7,7 +7,6 @@ from typing import Optional, List
 def CreateProductService(
     category_id: int,
     title: str,
-    slug: str,
     weight: Decimal,
     image: UploadedFile,
     profit_percent: Decimal,
@@ -24,7 +23,6 @@ def CreateProductService(
     Args:
         category_id: شناسه دسته‌بندی
         title: عنوان محصول
-        slug: اسلاگ (URL)
         weight: وزن محصول به گرم
         image: تصویر اصلی
         profit_percent: درصد سود
@@ -42,7 +40,6 @@ def CreateProductService(
     product = models.ProductModel.objects.create(
         category_id=category_id,
         title=title,
-        slug=slug,
         weight=weight,
         image=image,
         description=description,

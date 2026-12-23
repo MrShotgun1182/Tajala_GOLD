@@ -45,8 +45,8 @@
                 </div>
             {% endif %}
 
-            <!-- ردیف اول: عنوان و اسلاگ -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- ردیف اول: عنوان -->
+            <div class="grid grid-cols-1 gap-6">
                 <div class="space-y-2">
                     <label for="{{ form.title.id_for_label }}" class="block text-sm font-semibold text-slate-700">
                         نام محصول / زیورآلات <span class="text-red-500">*</span>
@@ -56,18 +56,6 @@
                            placeholder="مثلا: دستبند کارتیه ۱۸ عیار" value="{{ form.title.value|default:'' }}">
                     {% if form.title.errors %}
                         <p class="text-red-500 text-xs font-medium mt-1">🔹 {{ form.title.errors.0 }}</p>
-                    {% endif %}
-                </div>
-
-                <div class="space-y-2">
-                    <label for="{{ form.slug.id_for_label }}" class="block text-sm font-semibold text-slate-700">
-                        شناسه یکتا (Slug) <span class="text-red-500">*</span>
-                    </label>
-                    <input type="text" name="slug" id="{{ form.slug.id_for_label }}"
-                           class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all duration-200"
-                           placeholder="gold-bracelet-cartier" value="{{ form.slug.value|default:'' }}" dir="ltr">
-                    {% if form.slug.errors %}
-                        <p class="text-red-500 text-xs font-medium mt-1">🔹 {{ form.slug.errors.0 }}</p>
                     {% endif %}
                 </div>
             </div>

@@ -1,4 +1,5 @@
-from django.db import models
+from django.db import IntegrityError, models, router, transaction
+from django.utils.text import slugify
 from categorys.models import ProductCategoryModel
 
 class ProductModel(models.Model):
@@ -12,7 +13,9 @@ class ProductModel(models.Model):
         verbose_name="دسته‌بندی"
     )
     title = models.CharField(max_length=200, verbose_name="نام محصول/زیورآلات")
-    slug = models.SlugField(max_length=250, unique=True, allow_unicode=True, verbose_name="اسلاگ (URL)")
+    slug = models.SlugField(
+        max_length=250, unique=True, allow_unicode=True, editable=False, verbose_name="اسلاگ (URL)"
+    )
     
     # وزن طلا فیلد بسیار حیاتی برای محاسبه ارزش روز است
     weight = models.DecimalField(max_digits=6, decimal_places=3, verbose_name="وزن (گرم)")
@@ -57,6 +60,30 @@ class ProductModel(models.Model):
     class Meta:
         verbose_name = "محصول ویترین"
         verbose_name_plural = "محصولات ویترین"
+
+    def save(self, **kwargs):
+        if not self._state.adding:
+            return super().save(**kwargs)
+
+        using = kwargs.get("using") or router.db_for_write(type(self), instance=self)
+        kwargs["using"] = using
+        products = type(self).objects.using(using)
+        base = slugify(self.title.replace("\u200c", " "), allow_unicode=True) or "product"
+        limit = self._meta.get_field("slug").max_length
+        number = 1
+        while True:
+            suffix = "" if number == 1 else f"-{number}"
+            self.slug = base[:limit - len(suffix)].rstrip("-_") + suffix
+            number += 1
+            if products.filter(slug=self.slug).exists():
+                continue
+            try:
+                with transaction.atomic(using=using):
+                    return super().save(**kwargs)
+            except IntegrityError:
+                # ممکن است درخواست هم‌زمان همین اسلاگ را زودتر ثبت کرده باشد.
+                if not products.filter(slug=self.slug).exists():
+                    raise
 
     def __str__(self):
         return f"{self.title} ({self.weight} گرم)"

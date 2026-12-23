@@ -6,7 +6,6 @@ def UpdateProductService(
     product: ProductModel,
     category_id: Optional[int],
     title: str,
-    slug: str,
     weight: float,
     profit_percent: float,
     wage_percent: float,
@@ -22,7 +21,6 @@ def UpdateProductService(
     """
     product.category_id = category_id
     product.title = title
-    product.slug = slug
     product.weight = weight
     product.profit_percent = profit_percent
     product.wage_percent = wage_percent
