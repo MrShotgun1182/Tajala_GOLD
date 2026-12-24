@@ -1,31 +1,31 @@
-# پرامپت دیپلوی تجلا گلد برای Codex سرور
+# Tajala Gold deployment instructions for server-side Codex
 
-وقتی کاربر دیپلوی تجلا گلد را درخواست کرد، مراحل زیر را روی سرور اجرا کن و نتیجه را گزارش بده. این فایل را از همان نسخه‌ای بخوان که قرار است منتشر شود.
+When the user requests a production deployment, read this file from the exact revision you intend to deploy. Follow the steps on the production server and report the outcome.
 
-## انتشار فعلی — تبدیل ریال به تومان
+## Current release: convert stored prices from rials to toman
 
-تغییر برنامه در کامیت `9671def` از مخزن `MrShotgun1182/Tajala_GOLD` روی شاخهٔ `main` است. نرخ دریافتی طلا، نرخ ثبت‌شده در سفارش و تراکنش، و هزینه‌های جانبی محصول و سفارش به تومان منتقل می‌شوند. وزن‌ها، موجودی کالا و درصدها واحد قبلی خود را دارند.
+Commit `9671def` on the `main` branch of `MrShotgun1182/Tajala_GOLD` introduced toman pricing. The conversion covers gold rates, historical order and transaction rates, and product and order fees. Weights, stock counts, and percentages keep their existing units.
 
-### پیش از تغییر
+### Identify the target and check migration history
 
-1. مسیر استقرار، مخزن، شناسهٔ نسخهٔ در حال اجرا، پروژه و فایل‌های Compose، سرویس‌های وب و Celery و اتصال واقعی Django به PostgreSQL را روی سرور شناسایی کن. نام سرویس‌های مخزن راهنماست. اگر مقصد مبهم بود، پیش از تغییر از کاربر بپرس. اطلاعات اتصال و دادهٔ مشتری را در گزارش چاپ نکن.
-2. با `git fetch origin main` نسخهٔ مقصد را دریافت و SHA کامل آن را ثبت کن. بررسی کن که شامل `9671def` است و تفاوت آن با نسخهٔ فعال را مرور کن. اگر راهنمای انتشار با تغییرات مقصد هم‌خوانی ندارد، دیپلوی را متوقف کن. تنظیمات محلی، فایل‌های محیطی، رسانه‌ها و volumeهای تولید را حفظ کن.
-3. وضعیت چهار migration زیر را در دیتابیس مقصد بخوان. اگر همه قبلاً اعمال شده‌اند، بخش تبدیل را رد کن و صحت نسخه و سرویس‌ها را بررسی کن. اگر بخشی اعمال شده، برای هر جدول واحد فعلی را با سابقهٔ دیپلوی و نسخهٔ پشتیبان تطبیق بده. اگر معلوم نیست تبدیل دستی انجام شده یا چه نسخه‌ای در این فاصله داده نوشته، پیش از ادامه وضعیت را روشن کن.
+1. Identify the live deployment directory, repository, running revision, Compose project and files, web and Celery services, and the PostgreSQL database Django actually uses. Confirm production service names on the host. If the target is ambiguous, ask the operator before making changes. Keep connection credentials and customer data out of the report.
+2. Run `git fetch origin main` and record the full target SHA. Verify that it contains `9671def` and review the changes since the running revision. Stop if this guide does not cover the target changes. Preserve local settings, environment files, media, and production volumes.
+3. Check the four migrations below in the target database. If all four are applied, skip the conversion and verify the deployed revision and service health. If any are pending, reconcile the units in each table against deployment history and backups. Resolve any uncertainty about manual conversions or writes by an older application before proceeding.
 
-| migration | ستون‌های تبدیل‌شونده |
-| --- | --- |
-| gold.0004_toman_amounts | gold_goldprice.price |
-| orders.0003_toman_amounts | orders_ordermodel.gold_price_per_gram و other_costs |
-| products.0005_toman_amounts | products_productmodel.other_costs |
-| transactions.0002_toman_amounts | transactions_goldtransactionmodel.gold_price_per_gram |
+| Django migration | Table | Monetary columns |
+| --- | --- | --- |
+| `gold.0004_toman_amounts` | `gold_goldprice` | `price` |
+| `orders.0003_toman_amounts` | `orders_ordermodel` | `gold_price_per_gram`, `other_costs` |
+| `products.0005_toman_amounts` | `products_productmodel` | `other_costs` |
+| `transactions.0002_toman_amounts` | `transactions_goldtransactionmodel` | `gold_price_per_gram` |
 
-### اجرای انتشار
+### Deploy and verify
 
-1. فقط تجلا گلد را در حالت نگهداری قرار بده. زمان‌بند را متوقف کن، اجازه بده کارهای فعال تمام شوند و سپس وب و workerهای همین پروژه را متوقف کن تا طی تبدیل، درخواست یا وظیفه‌ای با واحد قبلی مبلغ ننویسد. PostgreSQL و سرویس‌های سایت‌های دیگر باید در دسترس بمانند.
-2. از دیتابیس تأییدشده با `pg_dump -Fc` در محل امن بکاپ بگیر. خروج موفق و خوانایی فهرست آرشیو با `pg_restore --list` را بررسی کن. در همین بازه برای هر ستون بالا تعداد رکوردها، مجموع دقیق و چند مقدار نمونه با کلید اصلی را ثبت کن. مبنای مقایسهٔ هر جدول را با توجه به وضعیت migration آن مشخص کن.
-3. نسخهٔ تأییدشده را طبق روش استقرار موجود آماده کن. برای checkout زنده از fast-forward به SHA بررسی‌شده استفاده کن. imageهای لازم را بساز و تنظیمات تولید و مسیر کد داخل کانتینر اجرایی را بررسی کن. در Compose این مخزن، فرمان عادی وب خودش migrate اجرا می‌کند. تا پایان بررسی، وب را با فرمان عادی بالا نیاور.
-4. با کد جدید و اتصال تولید، در یک کانتینر یک‌بارمصرف وب، به‌ترتیب `python manage.py check` و `python manage.py migrate --plan` را اجرا کن. برای Compose از الگوی `docker compose … run --rm --no-deps web python manage.py migrate --plan` استفاده کن و به‌جای … گزینه‌های واقعی پروژه و فایل تولید را بگذار. اگر برنامهٔ اجرا فقط شامل migrationهای معوق مورد انتظار است، همان‌جا `python manage.py migrate --noinput` را اجرا کن. تبدیل را به خود migrationها بسپار. اجرای SQL تبدیل به‌صورت دستی یا استفاده از `--fake` می‌تواند داده‌ها را با واحد اشتباه باقی بگذارد.
-5. پیش از بازکردن دسترسی، با `showmigrations` اعمال هر چهار migration را تأیید کن. تعداد رکوردها باید ثابت باشد. برای هر ستون تازه‌تبدیل‌شده، مقدار جدید ضربدر ۱۰ باید دقیقاً با مقدار قبلی برابر باشد؛ این مقایسه را هم برای مجموع و هم برای نمونه‌های ثبت‌شده انجام بده. برای جدول‌هایی که پیش‌تر تبدیل شده‌اند، برابری مستقیم را بررسی کن. جدول خالی را در گزارش مشخص کن.
-6. وب، worker و زمان‌بند همین پروژه را با نسخهٔ جدید بالا بیاور. سلامت سرویس‌ها، نمایش واحد تومان و یک سفارش یا تراکنش قبلی را با دسترسی مجاز بررسی کن. اگر نرخ معتبر در دسترس است، نمایش آن را با مقدار تومانی دیتابیس مقایسه کن. وضعیت حالت نگهداری، SHA فعال، migrationهای اعمال‌شده و نتیجهٔ مقایسه‌ها را گزارش کن.
+1. Put only Tajala Gold into maintenance mode. Stop its scheduler, let active jobs finish, then stop its web processes and workers. Keep PostgreSQL and other sites available.
+2. With writes paused, back up the verified database to a secure location using `pg_dump -Fc`. Check its exit status and confirm that `pg_restore --list` can read the archive. For each table, record the row count. For each listed column, record its current unit, exact sum, and several sample values keyed by primary key.
+3. Stage the verified SHA using the site's existing release process. For a live Git checkout, use a fast-forward-only update. Build the required application images and verify the production settings and code path inside the execution container. The repository's default web startup command runs migrations automatically. Keep it stopped until the migration plan has been reviewed and applied.
+4. Using the new code and production database connection, run `python manage.py check` followed by `python manage.py migrate --plan` in a one-off web container. For Compose, use `docker compose <production project and file options> run --rm --no-deps web python manage.py migrate --plan`, substituting the verified options and service name. If the plan contains only the expected pending migrations, run `python manage.py migrate --noinput` with the same configuration. Let Django perform the conversion. Do not execute the conversion SQL manually or use `--fake`.
+5. Before reopening the site, run `python manage.py showmigrations gold orders products transactions` and confirm all four migrations are applied. Check that row counts match the baseline. For each newly converted column, verify that the new sum multiplied by ten equals the original sum exactly. Repeat the check for every recorded sample. For previously converted columns, compare sums and samples directly. Identify any empty tables in the report.
+6. Start the site's web processes, workers, and scheduler on the verified revision. Check service health, the displayed currency unit, and an existing order or transaction using authorized access. If a valid gold rate is available, compare the displayed rate with the stored toman value. Restore traffic after verification and report the active SHA, maintenance status, migrations applied, and comparison results.
 
-اگر بررسی یا مهاجرت شکست خورد، نوشتن داده را متوقف نگه دار و مرحلهٔ خطا و migrationهای اعمال‌شده را گزارش کن. اجرای دوباره باید از وضعیت ثبت‌شدهٔ Django ادامه پیدا کند. بازگردانی بکاپ یا نسخهٔ قبلی برنامه باید هماهنگ باشد تا برنامهٔ ریالی روی دادهٔ تومانی اجرا نشود.
+If a check or migration fails, keep writes paused. Report the failed step and which migrations Django recorded as applied. Resume from that recorded state. Coordinate any database restore with the application rollback so that rial-based code cannot write to toman-denominated data.
