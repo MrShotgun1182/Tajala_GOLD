@@ -1,7 +1,7 @@
 from django.db import models
 
 class GoldPrice(models.Model):
-    price = models.DecimalField(max_digits=12, decimal_places=2, verbose_name="قیمت") 
+    price = models.DecimalField(max_digits=13, decimal_places=3, verbose_name="قیمت (تومان)")
     # Historical rows have no verified publication time or unit.
     published_at = models.DateTimeField("زمان انتشار نرخ", null=True, unique=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="زمان ثبت در سیستم")

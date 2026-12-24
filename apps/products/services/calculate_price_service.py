@@ -3,7 +3,7 @@ def CalculatePriceService(self, gold_price_per_gram: float) -> dict:
     محاسبه قیمت نهایی محصول بر اساس قیمت روز طلا
     
     پارامترها:
-        gold_price_per_gram: قیمت هر گرم طلا به ریال
+        gold_price_per_gram: قیمت هر گرم طلا به تومان
     
     بازگشت:
         دیکشنری شامل قیمت طلای خام، سود، اجرت، مالیات، هزینه‌های جانبی و قیمت نهایی

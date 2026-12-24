@@ -99,7 +99,7 @@ class ProductForm(forms.ModelForm):
 
     def clean_other_costs(self):
         """
-        اعتبارسنجی هزینه‌های جانبی (ریال)
+        اعتبارسنجی هزینه‌های جانبی (تومان)
         """
         other_costs = self.cleaned_data.get('other_costs')
         if other_costs is not None and other_costs < 0:

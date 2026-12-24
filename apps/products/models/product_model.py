@@ -39,10 +39,10 @@ class ProductModel(models.Model):
     )
     
     other_costs = models.DecimalField(
-        max_digits=15, 
-        decimal_places=0, 
+        max_digits=16,
+        decimal_places=1,
         default=0, 
-        verbose_name="هزینه‌های جانبی (ریال)"
+        verbose_name="هزینه‌های جانبی (تومان)"
     )
     
     tax_percent = models.DecimalField(

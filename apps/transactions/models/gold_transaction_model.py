@@ -40,11 +40,11 @@ class GoldTransactionModel(models.Model):
         verbose_name="وزن طلا (گرم)"
     )
 
-    # قیمت هر گرم طلا در لحظه انجام تراکنش به ریال
+    # قیمت هر گرم طلا در لحظه انجام تراکنش به تومان
     gold_price_per_gram = models.DecimalField(
-        max_digits=15,
-        decimal_places=0,
-        verbose_name="قیمت هر گرم طلا (ریال)"
+        max_digits=18,
+        decimal_places=3,
+        verbose_name="قیمت هر گرم طلا (تومان)"
     )
 
     # ثبت‌کننده تراکنش (فقط کاربران سیستم با نقش ادمین)

@@ -51,17 +51,17 @@ class GoldFeedTests(InventoryFixture, TestCase):
             headers={"X-API-Key": "test-only"},
             timeout=(3, 10), verify=True, allow_redirects=False,
         )
-        self.assertEqual(GetLatestGoldPriceService(), 1000000)
-        self.assertContains(self.client.get(self.catalog), "۲۳۳,۸۹۰ ریال")
+        self.assertEqual(GetLatestGoldPriceService(), 100000)
+        self.assertContains(self.client.get(self.catalog), "۲۳,۴۷۹ تومان")
         middle = self.product.variants.create(weight="0.300", stock=1)
-        for option, expected in [(self.small, 233890), (middle, 350785), (self.large, 467680)]:
+        for option, expected in [(self.small, 23479), (middle, 35169), (self.large, 46858)]:
             response = self.client.get(self.detail, {"variant": option.pk})
             self.assertEqual(response.context["price_data"]["total_price"], expected)
-            self.assertContains(response, "۱,۰۰۰,۰۰۰")
-        self.client.post(self.url, {"variant": self.large.pk, "quantity": 2, "quoted_total": "935360"})
+            self.assertContains(response, "۱۰۰,۰۰۰")
+        self.client.post(self.url, {"variant": self.large.pk, "quantity": 2, "quoted_total": "93716"})
         order = OrderModel.objects.get()
-        self.assertEqual(order.total_price, 935360)
-        self.assertEqual(order.gold_price_per_gram, 1000000)
+        self.assertEqual(order.total_price, 93716)
+        self.assertEqual(order.gold_price_per_gram, 100000)
         self.assertEqual(self.get.call_count, 1)
 
     def test_duplicate_does_not_extend_validity_or_allow_stale_checkout(self):
@@ -103,7 +103,7 @@ class GoldFeedTests(InventoryFixture, TestCase):
         self.payload["price_irt"] = Decimal("100000.125")
         start = timezone.now()
         self.assertTrue(FetchAndStoreGoldPriceService())
-        self.assertEqual(GetLatestGoldPriceService(), Decimal("1000001.25"))
+        self.assertEqual(GetLatestGoldPriceService(), Decimal("100000.125"))
         self.assertGreaterEqual(GoldRefreshGate.objects.get().next_allowed_at,
                                 start + timedelta(minutes=6, milliseconds=-2))
         self.assertIsNone(GetGoldPriceTask.run())
@@ -142,7 +142,7 @@ class GoldFeedTests(InventoryFixture, TestCase):
             self.assertIs(FetchAndStoreGoldPriceService(), False)
             self.assertIsNone(FetchAndStoreGoldPriceService())
         self.assertNotIn("test-only", str(logs.output))
-        self.assertEqual(GetLatestGoldPriceService(), 1000000)
+        self.assertEqual(GetLatestGoldPriceService(), 100000)
         self.assertEqual(GoldPrice.objects.count(), 1)
 
 

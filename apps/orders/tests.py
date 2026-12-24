@@ -198,6 +198,6 @@ class InventoryMigrationTests(TransactionTestCase):
         self.assertEqual(current.available_stock, 0)
         order = OrderModel.objects.get()
         self.assertEqual(order.weight, Decimal("0.250"))
-        self.assertEqual(order.total_price, 2500)
+        self.assertEqual(order.total_price, 250)
         self.assertEqual(order.quantity, 1)
         self.assertIsNone(order.variant_id)

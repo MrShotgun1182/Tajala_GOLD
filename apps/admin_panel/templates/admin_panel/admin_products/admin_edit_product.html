@@ -117,8 +117,8 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label for="{{ form.other_costs.id_for_label }}" class="block text-xs font-semibold text-slate-700">هزینه‌های جانبی (ریال)</label>
-                        <input type="number" step="1000" name="other_costs" id="{{ form.other_costs.id_for_label }}"
+                        <label for="{{ form.other_costs.id_for_label }}" class="block text-xs font-semibold text-slate-700">هزینه‌های جانبی (تومان)</label>
+                        <input type="number" step="0.1" name="other_costs" id="{{ form.other_costs.id_for_label }}"
                                class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-amber-500 transition-all duration-200"
                                value="{{ form.other_costs.value|default:'0' }}">
                     </div>

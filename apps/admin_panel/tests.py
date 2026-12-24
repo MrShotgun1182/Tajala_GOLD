@@ -37,14 +37,14 @@ class AdminProductCardTests(TestCase):
         self.assertLess(html.index("main.jpg"), html.index("side.jpg"))
         self.assertLess(html.index("side.jpg"), html.index("back.jpg"))
         self.assertContains(response, 'aria-label="تصویر بعدی"', count=1)
-        self.assertContains(response, "از ۳۵۰,۷۸۵ ریال")
+        self.assertContains(response, "از ۳۵۰,۷۸۵ تومان")
         self.assertContains(response, "اجرت ۱۰٪")
         self.product.variants.filter(weight="0.300").update(stock=0)
-        self.assertContains(self.client.get(self.url), "<strong>۴۶۷,۶۸۰ ریال</strong>")
+        self.assertContains(self.client.get(self.url), "<strong>۴۶۷,۶۸۰ تومان</strong>")
         self.product.variants.update(stock=0)
         response = self.client.get(self.url)
         self.assertContains(response, "ناموجود")
-        self.assertContains(response, "از ۲۳۳,۸۹۰ ریال")
+        self.assertContains(response, "از ۲۳۳,۸۹۰ تومان")
         get.assert_not_called()
 
     def test_single_and_missing_photos_and_expired_price(self):

@@ -27,11 +27,11 @@
                     </div>
                     <div>
                         <dt>نرخ هر گرم طلای ۱۸ عیار</dt>
-                        <dd>{{ tx.gold_price_per_gram|intcomma|to_persian }} ریال</dd>
+                        <dd>{{ tx.gold_price_per_gram|intcomma|to_persian }} تومان</dd>
                     </div>
                     <div>
                         <dt>ارزش کل</dt>
-                        <dd>{{ tx.total_cal_price|intcomma|to_persian }} ریال</dd>
+                        <dd>{{ tx.total_cal_price|intcomma|to_persian }} تومان</dd>
                     </div>
                 </dl>
                 {% if tx.description %}<p class="customer-ledger-note">{{ tx.description }}</p>{% endif %}

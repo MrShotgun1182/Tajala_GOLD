@@ -34,7 +34,7 @@ def CalculateGoldPriceUtil(
     # ۶. مجموع کل فاکتور
     total_price = raw_gold_price + wage_amount + profit_amount + costs + tax_amount
 
-    # گرد کردن نهایی همگی به عدد صحیح (ریال)
+    # گرد کردن نهایی همگی به عدد صحیح (تومان)
     return {
         'raw_gold_price': raw_gold_price.quantize(Decimal('1'), rounding=ROUND_HALF_UP),
         'wage_amount': wage_amount.quantize(Decimal('1'), rounding=ROUND_HALF_UP),

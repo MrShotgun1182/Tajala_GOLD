@@ -61,15 +61,15 @@
                 <dt class="text-xs font-bold text-primary-900 md:text-base">ارزش تقریبی</dt>
                 <dd class="mt-2 wrap-anywhere text-lg font-black tabular-nums text-primary-900 md:text-3xl">
                     {% if gold_price_per_gram %}
-                        <bdi dir="ltr">{{ rial_balance|three_digits|to_persian }}</bdi>
-                        <span class="text-xs font-bold md:text-sm">ریال</span>
+                        <bdi dir="ltr">{{ toman_balance|three_digits|to_persian }}</bdi>
+                        <span class="text-xs font-bold md:text-sm">تومان</span>
                     {% else %}
                         <span class="text-sm md:text-base">نرخ در دسترس نیست</span>
                     {% endif %}
                 </dd>
                 {% if gold_price_per_gram %}
                 <dd class="mt-2 text-xs leading-relaxed text-primary-800">
-                    هر گرم طلای ۱۸ عیار <bdi dir="ltr">{{ gold_price_per_gram|three_digits|to_persian }}</bdi> ریال
+                    هر گرم طلای ۱۸ عیار <bdi dir="ltr">{{ gold_price_per_gram|three_digits|to_persian }}</bdi> تومان
                 </dd>
                 {% endif %}
             </div>

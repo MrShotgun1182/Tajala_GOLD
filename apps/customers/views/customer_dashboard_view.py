@@ -12,12 +12,12 @@ def CustomerDashboardView(request):
     customer_id = request.user.customer_profile.id
     gold_balance = transactions_services.GetUserGoldBalanceService(customer_id)
     gold_price_per_gram = GetLatestGoldPriceService()
-    rial_balance = gold_balance * gold_price_per_gram if gold_price_per_gram else None
+    toman_balance = gold_balance * gold_price_per_gram if gold_price_per_gram else None
 
     context = {
         'gold_balance': gold_balance,
         'gold_price_per_gram': gold_price_per_gram,
-        'rial_balance': rial_balance,
+        'toman_balance': toman_balance,
         'goals': customers_services.GetCustomerGoalsService(customer_user=request.user),
         'orders': orders_services.GetCustomerOrdersService(customer_id=customer_id),
     }

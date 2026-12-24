@@ -72,7 +72,7 @@
                 <!-- ردیف: قیمت طلای خام -->
                 <div class="flex justify-between items-center gap-3 py-2 border-b border-primary-200/50">
                     <span class="text-sm text-primary-500">قیمت هر گرم طلا</span>
-                    <span class="text-sm font-semibold text-primary-700">{{ order.gold_price_per_gram|intcomma|to_persian }} ریال</span>
+                    <span class="text-sm font-semibold text-primary-700">{{ order.gold_price_per_gram|intcomma|to_persian }} تومان</span>
                 </div>
                 <div class="flex justify-between items-center gap-3 py-2 border-b border-primary-200/50">
                     <span class="text-sm text-primary-500">وزن محصول</span>
@@ -80,7 +80,7 @@
                 </div>
                 <div class="flex justify-between items-center gap-3 py-2 border-b border-primary-200/50">
                     <span class="text-sm text-primary-500">قیمت طلای خام</span>
-                    <span class="text-sm font-semibold text-primary-700">{{ order.raw_gold_price|floatformat:"0g"|to_persian }} ریال</span>
+                    <span class="text-sm font-semibold text-primary-700">{{ order.raw_gold_price|floatformat:"0g"|to_persian }} تومان</span>
                 </div>
 
                 <!-- ردیف: اجرت -->
@@ -90,7 +90,7 @@
                 </div>
                 <div class="flex justify-between items-center gap-3 py-2 border-b border-primary-200/50 pr-4">
                     <span class="text-xs text-primary-400">مبلغ اجرت</span>
-                    <span class="text-sm font-semibold text-primary-700">{{ order.wage_amount|floatformat:"0g"|to_persian }} ریال</span>
+                    <span class="text-sm font-semibold text-primary-700">{{ order.wage_amount|floatformat:"0g"|to_persian }} تومان</span>
                 </div>
 
                 <!-- ردیف: سود -->
@@ -100,7 +100,7 @@
                 </div>
                 <div class="flex justify-between items-center gap-3 py-2 border-b border-primary-200/50 pr-4">
                     <span class="text-xs text-primary-400">مبلغ سود</span>
-                    <span class="text-sm font-semibold text-primary-700">{{ order.profit_amount|floatformat:"0g"|to_persian }} ریال</span>
+                    <span class="text-sm font-semibold text-primary-700">{{ order.profit_amount|floatformat:"0g"|to_persian }} تومان</span>
                 </div>
 
                 <!-- ردیف: مالیات -->
@@ -110,14 +110,14 @@
                 </div>
                 <div class="flex justify-between items-center gap-3 py-2 border-b border-primary-200/50 pr-4">
                     <span class="text-xs text-primary-400">مبلغ مالیات</span>
-                    <span class="text-sm font-semibold text-primary-700">{{ order.tax_amount|floatformat:"0g"|to_persian }} ریال</span>
+                    <span class="text-sm font-semibold text-primary-700">{{ order.tax_amount|floatformat:"0g"|to_persian }} تومان</span>
                 </div>
 
                 <!-- ردیف: هزینه‌های جانبی -->
                 {% if order.total_other_costs > 0 %}
                 <div class="flex justify-between items-center gap-3 py-2 border-b border-primary-200/50">
                     <span class="text-sm text-primary-500">هزینه‌های جانبی</span>
-                    <span class="text-sm font-semibold text-primary-700">{{ order.total_other_costs|intcomma|to_persian }} ریال</span>
+                    <span class="text-sm font-semibold text-primary-700">{{ order.total_other_costs|intcomma|to_persian }} تومان</span>
                 </div>
                 {% endif %}
 
@@ -126,7 +126,7 @@
                     <span class="text-sm font-bold text-primary-800">قیمت نهایی</span>
                     <div>
                         <span class="text-lg md:text-xl font-black text-primary-800">{{ order.total_price|intcomma|to_persian }}</span>
-                        <span class="text-xs text-primary-500 mr-1">ریال</span>
+                        <span class="text-xs text-primary-500 mr-1">تومان</span>
                     </div>
                 </div>
             </div>

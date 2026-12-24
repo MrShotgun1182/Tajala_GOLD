@@ -134,7 +134,7 @@
                     <td class="px-4 py-3 text-sm text-primary-700 whitespace-nowrap">{{ order.quantity|to_persian }} × {{ order.weight|floatformat:3|to_persian }}</td>
                     <td class="px-4 py-3">
                         <span class="text-sm font-bold text-primary-800 whitespace-nowrap">{{ order.total_price|intcomma|to_persian }}</span>
-                        <span class="text-[10px] text-primary-400 mr-0.5">ریال</span>
+                        <span class="text-[10px] text-primary-400 mr-0.5">تومان</span>
                     </td>
                     <td class="px-4 py-3">
                         <span class="text-xs font-bold px-3 py-1.5 rounded-full border inline-block whitespace-nowrap
@@ -237,7 +237,7 @@
                 <div class="flex flex-col items-end gap-2 flex-shrink-0">
                     <div class="text-left">
                         <span class="text-sm font-bold text-primary-800">{{ order.total_price|intcomma|to_persian }}</span>
-                        <span class="text-[10px] text-primary-400 mr-0.5">ریال</span>
+                        <span class="text-[10px] text-primary-400 mr-0.5">تومان</span>
                     </div>
                     <div class="flex items-center gap-1">
                         <a href="#" class="p-1.5 bg-primary-100 hover:bg-primary-200 rounded-lg transition-all group">

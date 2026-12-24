@@ -124,7 +124,7 @@
                             </div>
                             <div class="product-card-price">
                                 {% if gold_price %}
-                                    <strong>{% if product.multiple_prices %}از {% endif %}{{ product.card_price|three_digits|to_persian }} ریال</strong>
+                                    <strong>{% if product.multiple_prices %}از {% endif %}{{ product.card_price|three_digits|to_persian }} تومان</strong>
                                     <span>برای {{ product.card_weight|floatformat:3|to_persian }} گرم</span>
                                 {% else %}
                                     <span>قیمت در دسترس نیست</span>

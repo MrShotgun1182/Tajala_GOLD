@@ -31,7 +31,7 @@ def CreateProductService(
         image: تصویر اصلی
         profit_percent: درصد سود
         wage_percent: درصد اجرت
-        other_costs: هزینه‌های جانبی (ریال)
+        other_costs: هزینه‌های جانبی (تومان)
         tax_percent: درصد مالیات
         description: توضیحات (اختیاری)
         is_active: وضعیت فعال بودن (پیش‌فرض True)

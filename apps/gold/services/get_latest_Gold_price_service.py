@@ -13,7 +13,7 @@ def publication_window():
 
 
 def GetLatestGoldPriceService() -> Decimal | None:
-    """Only verified, unexpired rial prices may be displayed or used for sales."""
+    """Only verified, unexpired toman prices may be displayed or used for sales."""
     cutoff, now = publication_window()
     return (
         GoldPrice.objects.filter(published_at__gt=cutoff, published_at__lte=now, price__gt=0)

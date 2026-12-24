@@ -3,12 +3,12 @@ from decimal import Decimal
 
 class GoldCalculateForm(forms.Form):
     gold_price_per_gram = forms.DecimalField(
-        max_digits=15,
-        decimal_places=2,
+        max_digits=16,
+        decimal_places=3,
         min_value=Decimal('1.00'),
-        label="قیمت هر گرم طلا (ریال)",
+        label="قیمت هر گرم طلا (تومان)",
         widget=forms.NumberInput(attrs={
-            'step': '100'
+            'step': '0.001'
         })
     )
     weight = forms.DecimalField(
@@ -41,13 +41,13 @@ class GoldCalculateForm(forms.Form):
         })
     )
     other_costs = forms.DecimalField(
-        max_digits=15,
-        decimal_places=0,
+        max_digits=16,
+        decimal_places=1,
         min_value=Decimal('0'),
         initial=Decimal('0'),
-        label="هزینه‌های جانبی (ریال)",
+        label="هزینه‌های جانبی (تومان)",
         widget=forms.NumberInput(attrs={
-            'step': '1000'
+            'step': '0.1'
         })
     )
     tax_percent = forms.DecimalField(

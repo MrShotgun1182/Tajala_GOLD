@@ -41,9 +41,9 @@ class OrderModel(models.Model):
 
     # ===== Snapshot ورودی‌های محاسبه قیمت در لحظه ثبت سفارش =====
     gold_price_per_gram = models.DecimalField(
-        max_digits=17,
-        decimal_places=2,
-        verbose_name="قیمت هر گرم طلا خام (ریال)"
+        max_digits=18,
+        decimal_places=3,
+        verbose_name="قیمت هر گرم طلا خام (تومان)"
     )
     weight = models.DecimalField(
         max_digits=6,
@@ -69,10 +69,10 @@ class OrderModel(models.Model):
         verbose_name="درصد مالیات (%)"
     )
     other_costs = models.DecimalField(
-        max_digits=15,
-        decimal_places=0,
+        max_digits=16,
+        decimal_places=1,
         default=Decimal('0'),
-        verbose_name="هزینه‌های جانبی (ریال)"
+        verbose_name="هزینه‌های جانبی (تومان)"
     )
 
     # ===== فیلدهای زمانی =====
@@ -100,17 +100,17 @@ class OrderModel(models.Model):
 
     @property
     def wage_amount(self) -> Decimal:
-        """مبلغ ریالی اجرت (درصد از طلای خام)"""
+        """مبلغ تومانی اجرت (درصد از طلای خام)"""
         return self.raw_gold_price * (self.wage_percent / Decimal('100'))
 
     @property
     def profit_amount(self) -> Decimal:
-        """مبلغ ریالی سود (درصد از [طلای خام + اجرت])"""
+        """مبلغ تومانی سود (درصد از [طلای خام + اجرت])"""
         return (self.raw_gold_price + self.wage_amount) * (self.profit_percent / Decimal('100'))
 
     @property
     def tax_amount(self) -> Decimal:
-        """مبلغ ریالی مالیات (درصد از [اجرت + سود])"""
+        """مبلغ تومانی مالیات (درصد از [اجرت + سود])"""
         return (self.wage_amount + self.profit_amount) * (self.tax_percent / Decimal('100'))
 
     @property

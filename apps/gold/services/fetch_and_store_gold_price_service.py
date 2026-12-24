@@ -53,8 +53,8 @@ def _parse_rate(payload):
         raise ValueError
     if not 0 < toman < 1_000_000_000:
         raise ValueError
-    price = (Decimal(toman) * 10).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    if not 0 < price < 10_000_000_000:
+    price = Decimal(toman).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
+    if not 0 < price < 1_000_000_000:
         raise ValueError
     timestamp = item.get("updated_at")
     if not isinstance(timestamp, str) or "T" not in timestamp:
